@@ -1628,10 +1628,12 @@ static int read_proc_stat(char * line, char * p_cmd, char * p_state, int * p_siz
             *p_start_time = 1000/HZ*(utime+stime);
             /*unit in kBytes*/
             *p_size = *p_size/1024; 
-        
-        }
 
+            if (*p_priority < 0)
+                *p_priority = 0;
+        }
     }
+
     return 0;
 }
 
