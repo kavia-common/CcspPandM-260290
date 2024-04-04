@@ -5392,6 +5392,7 @@ void __cosa_dhcpsv6_refresh_config()
     int Index4 = 0;
     struct stat check_ConfigFile;
     errno_t rc = -1;
+    bool option23_written = false;
 
     if (!fp)
         goto EXIT;
@@ -5707,6 +5708,7 @@ OPTIONS:
                                 get from data model tree
                             */
 #if defined(_XB6_PRODUCT_REQ_) && defined(_COSA_BCM_ARM_)
+                UNREFERENCED_PARAMETER(option23_written);
                 char l_cSecWebUI_Enabled[8] = {0};
                 syscfg_get(NULL, "SecureWebUI_Enable", l_cSecWebUI_Enabled, sizeof(l_cSecWebUI_Enabled));
                 if (!strncmp(l_cSecWebUI_Enabled, "true", 4)) {
@@ -5882,6 +5884,7 @@ OPTIONS:
                     }
                 }
 #elif defined _HUB4_PRODUCT_REQ_
+              UNREFERENCED_PARAMETER(option23_written);
 				/* Static DNS Servers */
                 if ( sDhcpv6ServerPoolOption[Index][Index2].Tag == 23 ) {
                     char dnsServer[ 256 ] = { 0 };
@@ -5992,6 +5995,25 @@ OPTIONS:
                     }
                 }
 #else
+		if (!option23_written) {
+			char dnsStr[ 256 ] = { 0 };
+			char *sysevent;
+			if( 1 == sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled )
+				sysevent = "lan_ipaddr_v6";
+			else
+				sysevent = "ipv6_nameserver";
+
+			commonSyseventGet(sysevent, dnsStr, sizeof(dnsStr));
+			if (dnsStr[0]) {
+				CosaDmlDhcpv6s_format_DNSoption(dnsStr);
+				CcspTraceDebug(("%s: writing to server.conf: 'option dns-server %s'\n", __func__, dnsStr));
+				fprintf(fp, "    option dns-server %s\n", dnsStr);
+				option23_written = true;
+			} else {
+				CcspTraceWarning(("%s: failed to get string from sysevent '%s'\n", __func__, sysevent));
+			}
+		}
+
                 for ( Index4 = 0; Index4 < g_recv_option_num; Index4++ )
                 {
                     if ( g_recv_options[Index4].Tag != sDhcpv6ServerPoolOption[Index][Index2].Tag  )
