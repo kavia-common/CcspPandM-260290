@@ -73,7 +73,9 @@
 #include <openssl/hmac.h>
 #include <syscfg/syscfg.h>
 #include "safec_lib_common.h"
-
+#if !defined(_PLATFORM_RASPBERRYPI_)
+#include "rdkconfig.h"
+#endif
 #define SIZE_OF_HASHPASSWORD  32
 /* Changing SNO as 256 bytes from 64 bytes due to HAL layer access more than 64 byets*/
 static char SerialNumber[256] = {'\0'};
@@ -573,19 +575,18 @@ user_validatepwd
 #if defined(_HUB4_PRODUCT_REQ_) || defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_) || defined(_PLATFORM_BANANAPI_R4_)
          user_hashandsavepwd(hContext,pEntry->Password,pEntry);
 #else
-         FILE *fptr;
-         char buff[10];
-         fptr=v_secure_popen("r", "/usr/bin/GetConfigFile cosausers stdout");
-         if (NULL == fptr) {
-             return ANSC_STATUS_FAILURE;
-         }
-         if (NULL == fgets(buff, 9, fptr)) {
-             v_secure_pclose(fptr);
-             return ANSC_STATUS_FAILURE;
-         }
-         v_secure_pclose(fptr);
-         user_hashandsavepwd(hContext,buff,pEntry);
-         memset_s(buff, sizeof(buff), 0, sizeof(buff));
+	uint8_t *cosabuf=NULL;
+        size_t cosasize;
+        if(rdkconfig_get(&cosabuf, &cosasize, "cosausers"))
+        {
+	    CcspTraceWarning(("%s, Extraction failure for cosa value \n",__FUNCTION__));
+	    return ANSC_STATUS_FAILURE;
+        }
+        cosabuf[strcspn((const char*)cosabuf, "\n")] = '\0';
+	user_hashandsavepwd(hContext,(char*)cosabuf,pEntry);
+	if (rdkconfig_free(&cosabuf, cosasize)  == RDKCONFIG_FAIL) {
+           CcspTraceWarning(("%s, Memory deallocation for cosa value failed \n",__FUNCTION__));
+        }
 #endif
    }
 #if !defined(_HUB4_PRODUCT_REQ_)
@@ -613,19 +614,19 @@ user_validatepwd
 
    if(fromDB[0] == '\0')
    {
-         FILE *fptr;
-         char outbuff[10];
-         fptr=v_secure_popen("r", "/usr/bin/GetConfigFile cosausers-cusa stdout");
-         if (NULL == fptr) {
-             return ANSC_STATUS_FAILURE;
-         }
-         if (NULL == fgets(outbuff, 10, fptr)) {
-             v_secure_pclose(fptr);
-             return ANSC_STATUS_FAILURE;
-         }
-         v_secure_pclose(fptr);
-         user_hashandsavepwd(hContext,outbuff,pEntry);
-         memset_s(outbuff, sizeof(outbuff), 0, sizeof(outbuff));
+
+	uint8_t *outbuff=NULL;
+        size_t outsize;
+        if(rdkconfig_get(&outbuff, &outsize, "cosausers-cusa"))
+        {
+            CcspTraceWarning(("%s, Extraction failure for cosa value \n",__FUNCTION__));
+            return ANSC_STATUS_FAILURE;
+        }
+        outbuff[strcspn((const char*)outbuff, "\n")] = '\0';
+        user_hashandsavepwd(hContext,(char *)outbuff,pEntry);
+        if (rdkconfig_free(&outbuff, outsize)  == RDKCONFIG_FAIL) {
+           CcspTraceWarning(("%s, Memory deallocation for cosa value failed \n",__FUNCTION__));
+        }
    }
    if (!strcmp("highspeed",pString))
    {
@@ -716,43 +717,58 @@ CosaDmlUserResetPassword
    UNREFERENCED_PARAMETER(bValue);
    CcspTraceWarning(("%s, Entered Reset function\n",__FUNCTION__)); 
    char defPassword[10];
-
+   errno_t safec_rc = -1;
    if(!strcmp(pEntry->Username,"admin"))
    {
 #if defined(_HUB4_PRODUCT_REQ_) || defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_)  || defined(_PLATFORM_BANANAPI_R4_)
          //TODO: Avoid the hardcoded password.        
-         errno_t safec_rc = -1;
          safec_rc = strcpy_s(defPassword,sizeof(defPassword),"password");
          if(safec_rc != EOK)
          {
             ERR_CHK(safec_rc);
          }
 #else
-         FILE *fptr;
-         fptr=v_secure_popen("r", "/usr/bin/GetConfigFile cosausers stdout");
-         if (NULL == fptr) {
-             return ANSC_STATUS_FAILURE;
-         }
-         if (NULL == fgets(defPassword, 9, fptr)) {
-             v_secure_pclose(fptr);
-             return ANSC_STATUS_FAILURE;
-         }
-         v_secure_pclose(fptr); 
+        uint8_t *defpwdbuf=NULL;
+        size_t defpwdsize;        
+        if(rdkconfig_get(&defpwdbuf, &defpwdsize, "cosausers"))
+        {
+            CcspTraceWarning(("%s, Extraction failure for cosa value \n",__FUNCTION__));
+            return ANSC_STATUS_FAILURE;
+        }
+        defpwdbuf[strcspn((const char*)defpwdbuf, "\n")] = '\0';
+
+        safec_rc = strcpy_s(defPassword, sizeof(defPassword), (const char*)defpwdbuf);
+        if(safec_rc != EOK)
+        {
+           ERR_CHK(safec_rc);
+        }
+        defPassword[sizeof(defPassword) - 1]= '\0';
+	if (rdkconfig_free(&defpwdbuf, defpwdsize)  == RDKCONFIG_FAIL) {
+            CcspTraceWarning(("%s, Memory deallocation for cosa value failed \n",__FUNCTION__));
+        }
 #endif
    } 
 #if defined(_COSA_FOR_BCI_)
    else if(!strcmp(pEntry->Username,"cusadmin"))
    {
-         FILE *fptr;
-         fptr=v_secure_popen("r", "/usr/bin/GetConfigFile cosausers-cusa stdout");
-         if (NULL == fptr) {
-             return ANSC_STATUS_FAILURE;
-         }
-         if (NULL == fgets(defPassword, 10, fptr)) {
-             v_secure_pclose(fptr);
-             return ANSC_STATUS_FAILURE;
-         }
-         v_secure_pclose(fptr);
+        uint8_t *defpwdbuf=NULL;
+        size_t defpwdsize;
+        if(rdkconfig_get(&defpwdbuf, &defpwdsize, "cosausers-cusa"))
+        {
+            CcspTraceWarning(("%s, Extraction failure for cosa value \n",__FUNCTION__));
+	    return ANSC_STATUS_FAILURE;
+        }
+        defpwdbuf[strcspn((const char*)defpwdbuf, "\n")] = '\0';
+        
+        safec_rc = strcpy_s(defPassword, sizeof(defPassword), (const char*)defpwdbuf);
+        if(safec_rc != EOK)
+        {
+            ERR_CHK(safec_rc);
+        }
+        defPassword[sizeof(defPassword) - 1]= '\0';
+	if (rdkconfig_free(&defpwdbuf, defpwdsize)  == RDKCONFIG_FAIL) {
+            CcspTraceWarning(("%s, Memory deallocation for cosa value failed \n",__FUNCTION__));
+        }
    }
 #endif
    else
