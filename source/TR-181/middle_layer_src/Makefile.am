@@ -105,7 +105,10 @@ libCcspPandM_middle_layer_src_la_SOURCES = \
     plugin_main.c \
     plugin_main_apis.c \
     portmappingdoc.c \
-    webcfgparam.c
+    webcfgparam.c \
+    webui_doc.c \
+    webui_webconfig_apis.c \
+    webui_webconfig_dml.c
 
 if !FEATURE_RESOURCE_OPTIMIZATION
 libCcspPandM_middle_layer_src_la_SOURCES += \

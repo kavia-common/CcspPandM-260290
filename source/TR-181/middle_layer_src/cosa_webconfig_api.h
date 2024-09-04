@@ -30,6 +30,7 @@
 #include "ansc_status.h"
 #include "portmappingdoc.h"
 #include "dmz_wan_doc.h"
+#include "webui_doc.h"
 
 #include "cosa_nat_apis.h"
 #include "msgpack.h"
@@ -41,9 +42,9 @@
 #include "cosa_managedwifi_webconfig_apis.h"
 #endif /*WIFI_MANAGE_SUPPORTED*/
 #if defined (FEATURE_RDKB_DHCP_MANAGER)
-#define SUBDOC_COUNT 5
+#define SUBDOC_COUNT 6
 #else
-#define SUBDOC_COUNT 7
+#define SUBDOC_COUNT 8
 #endif
 
 #define PORTMAP_CACHE_SIZE 1024

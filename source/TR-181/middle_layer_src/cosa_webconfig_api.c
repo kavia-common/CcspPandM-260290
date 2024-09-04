@@ -207,9 +207,9 @@ int setBlobVersion (char *subdoc, uint32_t version)
 void webConfigFrameworkInit()
 {
 #if defined (FEATURE_RDKB_DHCP_MANAGER)
-	char *sub_docs[SUBDOC_COUNT+1]= {"portforwarding","wan","hotspot","connectedbuilding","xmspeedboost",(char *) 0 };
+	char *sub_docs[SUBDOC_COUNT+1]= {"portforwarding","wan","hotspot","connectedbuilding","xmspeedboost","webui",(char *) 0 };
 #else
-	char *sub_docs[SUBDOC_COUNT+1]= {"portforwarding","wan","macbinding","lan","hotspot","connectedbuilding","xmspeedboost",(char *) 0 };
+	char *sub_docs[SUBDOC_COUNT+1]= {"portforwarding","wan","macbinding","lan","hotspot","connectedbuilding","xmspeedboost","webui",(char *) 0 };
 #endif
     	blobRegInfo *blobData;
 
