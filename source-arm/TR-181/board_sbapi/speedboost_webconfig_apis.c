@@ -91,7 +91,11 @@ bool validateUnixTime(int64_t unixTime, char * pErrMessage, int iSizeOfBuffer)
     bool bRet = true;
 
     currentTime = (int64_t)time(NULL);
+#ifdef _64BIT_ARCH_SUPPORT_
+    CcspTraceInfo(("%s:%d, unixTime = %ld\n", __FUNCTION__, __LINE__, unixTime));
+#else
     CcspTraceInfo(("%s:%d, unixTime = %lld\n", __FUNCTION__, __LINE__, unixTime));
+#endif
     if (unixTime > (currentTime + NINETY_DAYS_IN_SECONDS))
     {
         CcspTraceError (("%s:%d, The Unix time is more than 90 days from now.\n", __FUNCTION__, __LINE__));
@@ -218,8 +222,13 @@ pErr processSpeedBoostWebConfigRequest(void *pVoidData)
         snprintf(execRetVal->ErrorMsg, sizeof(execRetVal->ErrorMsg) - 1, "%s", "NULL pointer passed for absolute");
         return execRetVal;
     }
+#ifdef _64BIT_ARCH_SUPPORT_
+    CcspTraceInfo(("%s:%d, Number of Unix Time: %ld\n", __FUNCTION__, __LINE__, pSpeedBoostDoc->pSchedulerInfo->absolute_size));
+    CcspTraceInfo(("%s:%d, Number of Mac Addresses: %ld\n", __FUNCTION__, __LINE__, pSpeedBoostDoc->pSchedulerInfo->actions_size));
+#else
     CcspTraceInfo(("%s:%d, Number of Unix Time: %d\n", __FUNCTION__, __LINE__, pSpeedBoostDoc->pSchedulerInfo->absolute_size));
     CcspTraceInfo(("%s:%d, Number of Mac Addresses: %d\n", __FUNCTION__, __LINE__, pSpeedBoostDoc->pSchedulerInfo->actions_size));
+#endif
 
     for (size_t iVar = 0; iVar < pSpeedBoostDoc->pSchedulerInfo->absolute_size; iVar++)
     {
@@ -236,8 +245,12 @@ pErr processSpeedBoostWebConfigRequest(void *pVoidData)
 
     if (MAX_MAC_ADDR_COUNT < pSpeedBoostDoc->pSchedulerInfo->actions_size)
     {
-        CcspTraceError(("%s:%d, Number of Mac Addresses(%d) exceeds the limit\n", __FUNCTION__, __LINE__, pSpeedBoostDoc->pSchedulerInfo->actions_size));
-        execRetVal->ErrorCode = VALIDATION_FALIED;
+#ifdef _64BIT_ARCH_SUPPORT_
+    	CcspTraceError(("%s:%d, Number of Mac Addresses(%ld) exceeds the limit\n", __FUNCTION__, __LINE__, pSpeedBoostDoc->pSchedulerInfo->actions_size));
+#else
+	CcspTraceError(("%s:%d, Number of Mac Addresses(%d) exceeds the limit\n", __FUNCTION__, __LINE__, pSpeedBoostDoc->pSchedulerInfo->actions_size));
+#endif
+	execRetVal->ErrorCode = VALIDATION_FALIED;
         snprintf(execRetVal->ErrorMsg, sizeof(execRetVal->ErrorMsg) - 1, "%s", "Number of Mac Addresses exceeds the limit");
         return execRetVal;
     }
@@ -271,8 +284,12 @@ pErr processSpeedBoostWebConfigRequest(void *pVoidData)
         else
         {
             iSpeedBoostClientsCount++;
-            CcspTraceInfo(("%s:%d, MAC Address[%d]:%s is Valid\n", __FUNCTION__, __LINE__, iVar, pMac));
-            free(pMac);
+#ifdef _64BIT_ARCH_SUPPORT_
+	    CcspTraceInfo(("%s:%d, MAC Address[%ld]:%s is Valid\n", __FUNCTION__, __LINE__, iVar, pMac));
+#else
+	    CcspTraceInfo(("%s:%d, MAC Address[%d]:%s is Valid\n", __FUNCTION__, __LINE__, iVar, pMac));
+#endif
+	    free(pMac);
         }
     }
 
