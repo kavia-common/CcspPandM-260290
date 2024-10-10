@@ -25,6 +25,8 @@
 #include "mocks/cosaWebconfigApisMock.h"
 #include "mocks/speedboostRbusHandlersMock.h"
 #include "mocks/speedboostSchedulerApisMock.h"
+#include "mocks/cosaDeviceInfoApisMock.h"
+#include "mocks/parodusInterfaceMock.h"
 #include <mocks/mock_utopia.h>
 #include <mocks/mock_rbus.h>
 #include <mocks/mock_usertime.h>
@@ -37,6 +39,9 @@
 #include <mocks/mock_base_api.h>
 #include <mocks/mock_scheduler.h>
 #include <mocks/mock_webconfigframework.h>
+#include <mocks/mock_ansc_memory.h>
+#include <mocks/mock_base64.h>
+#include <mocks/mock_msgpack.h>
 
 class PandMSSPTestFixture : public ::testing::Test {
   protected:
@@ -56,6 +61,11 @@ class PandMSSPTestFixture : public ::testing::Test {
         speedboostSchedulerApisMock mockedspeedboostScheduler;
         webconfigFwMock mockedwebconfigFwMock;
         scheduleLibMock mockedscheduleLibMock;
+        AnscMemoryMock mockedAnscMemory;
+        base64Mock mockedBase64;
+        msgpackMock mockedMsgpack;
+        cosaDeviceInfoApisMock mockedCosaDeviceInfoApis;
+        parodusInterfaceMock mockedParodusInterfaceMock;
 
         PandMSSPTestFixture();
         virtual ~PandMSSPTestFixture();

@@ -19,6 +19,8 @@
 AM_CFLAGS = -D_ANSC_LINUX
 AM_CFLAGS += -D_ANSC_USER -DWBCFG_MULTI_COMP_SUPPORT
 
+AUTOMAKE_OPTIONS = subdir-objects
+
 AM_CPPFLAGS = -Wall -g -Werror
 AM_CXXFLAGS = -std=c++11
 
@@ -58,15 +60,21 @@ CcspPandMSsp_gtest_bin_SOURCES = pandmssp_mock.cpp \
                                  $(top_srcdir)/source/TR-181/middle_layer_src/cosa_rbus_handler_apis.c \
                                  $(top_srcdir)/source-arm/TR-181/board_sbapi/speedboost_webconfig_apis.c \
                                  $(top_srcdir)/source/TR-181/middle_layer_src/speedBoostDoc.c \
+                                 ${top_srcdir}/source/TR-181/middle_layer_src/webui_doc.c \
+                                 ${top_srcdir}/source/TR-181/middle_layer_src/webui_webconfig_apis.c \
+                                 ${top_srcdir}/source/TR-181/middle_layer_src/webui_webconfig_dml.c \
                                  rbus_handler_test.cpp \
                                  cosa_common_util_test.cpp \
                                  speedBoostWebconfigApisGtest.cpp \
                                  speedBoostDocGtest.cpp \
+                                 webuiWebConfigGtest.cpp \
                                  mocks/rbushandler_mock.cpp \
                                  mocks/speedboostSchedulerApisMock.cpp \
                                  mocks/speedboostRbusHandlersMock.cpp \
                                  mocks/helpersMock.cpp \
                                  mocks/cosaWebconfigApisMock.cpp \
+                                 mocks/cosaDeviceInfoApisMock.cpp \
+                                 mocks/parodusInterfaceMock.cpp \
                                  gtest_main.cpp
 
 CcspPandMSsp_gtest_bin_LDFLAGS = -lgtest -lgmock -lgcov
@@ -80,7 +88,11 @@ CcspPandMSsp_gtest_bin_LDADD = $(HOME)/usr/local/lib/libmock_ccsp_common.la \
                                $(HOME)/usr/local/lib/libmock_scheduler.la \
                                $(HOME)/usr/local/lib/libmock_webconfigframework.la \
                                $(HOME)/usr/local/lib/libmock_psm.la \
-                               $(HOME)/usr/local/lib/libmock_pthread.la
+                               $(HOME)/usr/local/lib/libmock_pthread.la \
+                               $(HOME)/usr/local/lib/libmock_secure_wrapper.la \
+                               $(HOME)/usr/local/lib/libmock_base64.la \
+                               $(HOME)/usr/local/lib/libmock_msgpack.la
+
 
 AM_CFLAGS += -fprofile-arcs -ftest-coverage
 AM_CXXFLAGS += -fprofile-arcs -ftest-coverage

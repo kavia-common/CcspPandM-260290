@@ -39,6 +39,11 @@ speedboostRbusHandlersMock * g_speedboostRbusHandlersMock = nullptr;
 speedboostSchedulerApisMock * g_speedboostSchedulerApisMock = nullptr;
 scheduleLibMock * g_scheduleLibMock = nullptr;
 webconfigFwMock *g_webconfigFwMock = nullptr;
+AnscMemoryMock * g_anscMemoryMock = nullptr;
+base64Mock *g_base64Mock = nullptr;
+msgpackMock *g_msgpackMock = nullptr;
+cosaDeviceInfoApisMock * g_cosaDeviceInfoApisMock = nullptr;
+parodusInterfaceMock *g_parodusInterfaceMock = nullptr;
 
 PandMSSPTestFixture::PandMSSPTestFixture()
 {
@@ -58,6 +63,11 @@ PandMSSPTestFixture::PandMSSPTestFixture()
     g_cosaWebconfigApisMock = new cosaWebconfigApisMock;
     g_speedboostRbusHandlersMock = new speedboostRbusHandlersMock;
     g_speedboostSchedulerApisMock = new speedboostSchedulerApisMock;
+    g_anscMemoryMock = new AnscMemoryMock;
+    g_base64Mock = new base64Mock;
+    g_msgpackMock = new msgpackMock;
+    g_cosaDeviceInfoApisMock = new cosaDeviceInfoApisMock;
+    g_parodusInterfaceMock = new parodusInterfaceMock;
 }
 
 PandMSSPTestFixture::~PandMSSPTestFixture()
@@ -78,6 +88,11 @@ PandMSSPTestFixture::~PandMSSPTestFixture()
     delete g_speedboostSchedulerApisMock;
     delete g_webconfigFwMock;
     delete g_scheduleLibMock;
+    delete g_anscMemoryMock;
+    delete g_base64Mock;
+    delete g_msgpackMock;
+    delete g_cosaDeviceInfoApisMock;
+    delete g_parodusInterfaceMock;
 
     g_rbusHandlerMock = nullptr;
     g_utopiaMock = nullptr;
@@ -95,6 +110,11 @@ PandMSSPTestFixture::~PandMSSPTestFixture()
     g_cosaWebconfigApisMock = nullptr;
     g_speedboostRbusHandlersMock = nullptr;
     g_speedboostSchedulerApisMock = nullptr;
+    g_anscMemoryMock = nullptr;
+    g_base64Mock = nullptr;
+    g_msgpackMock = nullptr;
+    g_cosaDeviceInfoApisMock = nullptr;
+    g_parodusInterfaceMock = nullptr;
 }
 
 void PandMSSPTestFixture::SetUp()
