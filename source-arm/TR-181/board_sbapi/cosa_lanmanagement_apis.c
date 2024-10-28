@@ -54,7 +54,7 @@
         05/9/2019    initial revision.
 
 **************************************************************************/
-#if defined(CUSTOM_ULA)
+#if defined(CUSTOM_ULA) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <ifaddrs.h>
@@ -71,7 +71,7 @@
 #include "utapi/utapi.h"
 #include "utapi/utapi_util.h"
 #include "ccsp_psm_helper.h"
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 #include "platform_hal.h"
 #endif
 #include "safec_lib_common.h"
@@ -147,13 +147,13 @@ int generate_ipv6_eui_address(char *eui, int eui_len) {
     char tmp[8] = {0};
     int idx = 0;
     int idj = 0;
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
     BOOLEAN baseMac = FALSE;
 #endif
 
     if (iface_get_hwaddr(LAN_BRIDGE, macStr, sizeof(macStr)) != 0) {
         fprintf(stderr, "get the mac of %s error!\n", LAN_BRIDGE);
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
         if (platform_hal_GetBaseMacAddress(macStr) == 0)
             baseMac = TRUE;
         else
@@ -165,7 +165,7 @@ int generate_ipv6_eui_address(char *eui, int eui_len) {
         tmp[0] = '\0';
         strncpy(tmp, &macStr[idx], 2);
         mac[idj] = strtol(tmp, NULL, 16);
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
         if(baseMac)
         {
             idx+=2;
@@ -357,7 +357,7 @@ ANSC_STATUS CosaDmlLanMngm_SetLanIpv6Ula(char *ula_prefix, char *ula) {
         strncpy(ula, lan_address, strlen(lan_address)+1);
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_ADDRESS, lan_address, 0);
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_PREFIX, lan_prefix, 0);
-#if defined (_HUB4_PRODUCT_REQ_)
+#if defined (_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_ENABLE, "true", 0);
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_IPV6_ENABLE, "true", 0);	
 #endif
@@ -366,7 +366,7 @@ ANSC_STATUS CosaDmlLanMngm_SetLanIpv6Ula(char *ula_prefix, char *ula) {
     {
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_ADDRESS, "", 0);
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_PREFIX, "", 0);
-#if defined (_HUB4_PRODUCT_REQ_)
+#if defined (_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_ENABLE, "false", 0);
         sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_IPV6_ENABLE, "false", 0);	
 #endif
@@ -411,7 +411,7 @@ ANSC_STATUS CosaDmlLanManagement_SetLanIpv6Ula(char *lan_prefix, int lan_prefix_
     }
     sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_PREFIX, prefix, 0);
     sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_ADDRESS, lan_ula, 0);
-#if defined (_HUB4_PRODUCT_REQ_)
+#if defined (_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
     sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_ULA_ENABLE, "true", 0);
     sysevent_set(commonSyseventFd, commonSyseventToken, SYSEVENT_IPV6_ENABLE, "true", 0);    
 #endif
@@ -504,8 +504,14 @@ CosaDmlLanManagementInit
         AnscTraceWarning(("%s CosaDmlLanManagementGetCfg() failure \n", __FUNCTION__));
     }
 
-    CosaDmlLanManagement_SetLanIpv6Ula(pLanMngmCfg->LanIpv6UlaPrefix, sizeof(pLanMngmCfg->LanIpv6UlaPrefix),
-                                       pLanMngmCfg->LanIpv6Ula, sizeof(pLanMngmCfg->LanIpv6Ula));
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+    //Configure LAN ULA events wherever it is applicable
+    if ( TRUE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_LANULA,INPUT_SOURCE_TYPE_SYSCFG) )
+#endif /** _RDKB_GLOBAL_PRODUCT_REQ_ */
+    {
+        CosaDmlLanManagement_SetLanIpv6Ula(pLanMngmCfg->LanIpv6UlaPrefix, sizeof(pLanMngmCfg->LanIpv6UlaPrefix),
+                                        pLanMngmCfg->LanIpv6Ula, sizeof(pLanMngmCfg->LanIpv6Ula));
+    }
 
     AnscCopyMemory(&g_LanMngmCfg, pLanMngmCfg, sizeof(COSA_DML_LANMANAGEMENT_CFG));
 

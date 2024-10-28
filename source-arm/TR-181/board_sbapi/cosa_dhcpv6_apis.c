@@ -1930,7 +1930,20 @@ int CosaDmlDhcpv6sRestartOnLanStarted(void * arg)
     }
 #endif
 
-#if defined(_HUB4_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+    if( TRUE == IsThisCurrentPartnerID("sky-") )
+    {
+        g_dhcpv6_server_prefix_ready = TRUE; // To start dibbler server while lan-statues value is 'started'
+        /* we have to start the dibbler client on Box bootup even without wan-connection
+        * This needs to call dibbler-stop action, before dibbler-start */
+        CosaDmlDHCPv6sTriggerRestart(FALSE);
+    }
+    else
+    {
+        CcspTraceDebug(("%s,%d: Calling CosaDmlDHCPv6sTriggerRestart(TRUE)...\n", __FUNCTION__, __LINE__));
+        CosaDmlDHCPv6sTriggerRestart(TRUE);  
+    }
+#elif defined(_HUB4_PRODUCT_REQ_)
     g_dhcpv6_server_prefix_ready = TRUE; // To start dibbler server while lan-statues value is 'started'
     /* we have to start the dibbler client on Box bootup even without wan-connection
      * This needs to call dibbler-stop action, before dibbler-start */
@@ -1975,10 +1988,15 @@ CosaDmlDhcpv6Init
 
     if (!Utopia_Init(&utctx))
         return ANSC_STATUS_FAILURE;
-#ifdef _HUB4_PRODUCT_REQ_
-    /* Dibbler-init is called to set the pre-configuration for dibbler */
-    CcspTraceInfo(("%s dibbler-init.sh Called \n", __func__));
-    v_secure_system("/lib/rdk/dibbler-init.sh");
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+    if( TRUE == IsThisCurrentPartnerID("sky-") )
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
+    {
+        /* Dibbler-init is called to set the pre-configuration for dibbler */
+        CcspTraceInfo(("%s dibbler-init.sh Called \n", __func__));
+        v_secure_system("/lib/rdk/dibbler-init.sh");
+    }
 #endif
     GETI_FROM_UTOPIA(DHCPV6S_NAME,  "", 0, "", 0, "serverenable", g_dhcpv6_server)
 
@@ -2110,9 +2128,14 @@ CosaDmlDhcpv6Init
     /*register callback function to restart dibbler-server at right time*/
     CcspTraceWarning(("%s -- %d register lan-status to event dispatcher \n", __FUNCTION__, __LINE__));
     EvtDispterRgstCallbackForEvent("lan-status", CosaDmlDhcpv6sRestartOnLanStarted, NULL);
-#ifdef _HUB4_PRODUCT_REQ_
-    CcspTraceWarning(("%s -- %d register dibblerServer-restart to event dispatcher \n", __FUNCTION__, __LINE__));
-    EvtDispterRgstCallbackForEvent("dibblerServer-restart", CosaDmlDhcpv6sRestartOnLanStarted, NULL);
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+    if( TRUE == IsThisCurrentPartnerID("sky-") )
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
+    {
+        CcspTraceWarning(("%s -- %d register dibblerServer-restart to event dispatcher \n", __FUNCTION__, __LINE__));
+        EvtDispterRgstCallbackForEvent("dibblerServer-restart", CosaDmlDhcpv6sRestartOnLanStarted, NULL);
+    }
 #endif
 
 #endif
@@ -3477,7 +3500,7 @@ static int CosaDmlDHCPv6sTriggerRestart(BOOL OnlyTrigger)
 }
 
 /*SKYH4-3227 : variable to check if process is started already*/
-#if defined (_HUB4_PRODUCT_REQ_)
+#if defined (_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
     BOOL  g_dhcpv6_server_started = FALSE;
 #endif
 
@@ -3494,9 +3517,14 @@ static int _dibbler_server_operation(char * arg)
     if (!strncmp(arg, "stop", 4))
     {
         /*stop the process only if it is started*/
-        #if defined (_HUB4_PRODUCT_REQ_)
-            if ( !g_dhcpv6_server_started )
-                goto EXIT;
+        #if defined (_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
+        #if defined (_SCER11BEL_PRODUCT_REQ_)
+            if( TRUE == IsThisCurrentPartnerID("sky-") )
+        #endif /** _SCER11BEL_PRODUCT_REQ_ */
+            {
+                if ( !g_dhcpv6_server_started )
+                goto EXIT;   
+            }
         #endif
         fd = open(DHCPV6S_SERVER_PID_FILE, O_RDONLY);
         if (fd >= 0) {
@@ -3549,8 +3577,13 @@ static int _dibbler_server_operation(char * arg)
             CcspTraceInfo(("%s:%d start dibbler %d\n",__FUNCTION__, __LINE__,g_dhcpv6_server));
             //fprintf(stderr, "%s -- %d start %d\n", __FUNCTION__, __LINE__, g_dhcpv6_server);
 
-            #if defined (_HUB4_PRODUCT_REQ_)
-                g_dhcpv6_server_started = TRUE;
+            #if defined (_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
+            #if defined (_SCER11BEL_PRODUCT_REQ_)
+                if( TRUE == IsThisCurrentPartnerID("sky-") )
+            #endif /** _SCER11BEL_PRODUCT_REQ_ */
+                {
+                    g_dhcpv6_server_started = TRUE;
+                }
             #endif
 
             //v_secure_system(SERVER_BIN " start");
@@ -4191,7 +4224,7 @@ static int get_iapd_info(ia_pd_t *iapd)
 
 #endif
 
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 static int getLanUlaInfo(int *ula_enable)
 {
     char  *pUla_enable=NULL;
@@ -4212,7 +4245,7 @@ static int getLanUlaInfo(int *ula_enable)
 
     return 0;
 }
-#endif
+#endif /* _HUB4_PRODUCT_REQ_ || _RDKB_GLOBAL_PRODUCT_REQ_ */
 
 static int sysevent_fd_global = 0;
 static token_t sysevent_token_global;
@@ -4423,7 +4456,906 @@ void poolValueFill(FILE *fp, const char* prefixValue, const char* PrefixRangeBeg
     free(prefix_end);
 }
 
-#if defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_)
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+void __cosa_dhcpsv6_refresh_config()
+{
+    FILE * fp = fopen(SERVER_CONF_LOCATION, "w+");
+    PCHAR pTmp1 = NULL;
+    PCHAR pTmp2 = NULL;
+    PCHAR pTmp3 = NULL;
+    CHAR prefixValue[64] = {0};
+    CHAR prefixFullName[64] = {0};
+    ULONG Index  = 0;
+    ULONG Index2 = 0;
+    ULONG Index3 = 0;
+    ULONG uSize = 0;
+    /*CID:185755 Unused Value Fix*/
+    ULONG preferedTime;
+    /*CID:185758 Unused Value Fix*/
+    ULONG validTime;    
+    int   returnValue = 0;
+    BOOL  isInCaptivePortal = FALSE;
+    char * saveptr = NULL;
+    char *pServerOption = NULL;
+    FILE *responsefd=NULL;
+    char *networkResponse = "/var/tmp/networkresponse.txt";
+    int iresCode = 0;
+    char responseCode[10];
+    int inWifiCp=0;
+    char buf[20]={0};
+    ULONG  T1 = 0;
+    ULONG  T2 = 0;
+    int Index4 = 0;
+    struct stat check_ConfigFile;
+    errno_t rc = -1;
+
+    if (!fp)
+        goto EXIT;
+
+#if defined(FEATURE_RDKB_CONFIGURABLE_WAN_INTERFACE) 
+    // sysevent_fd_global is not initialized in dhcpv6c_dbg thread for WanUnification enabled builds. 
+    if(sysevent_fd_global == 0) 
+    {
+        sysevent_fd_global = sysevent_open("127.0.0.1", SE_SERVER_WELL_KNOWN_PORT, SE_VERSION, "sysevent dhcpv6", &sysevent_token_global);
+        CcspTraceWarning(("%s sysevent_fd_global is %d\n", __FUNCTION__, sysevent_fd_global));
+    }
+#endif
+
+    /*Begin write configuration */
+    {
+        char buf[12];
+        int log_level = 4;
+
+        if (syscfg_get( NULL, "dibbler_log_level", buf, sizeof(buf)) == 0)
+        {
+            log_level = atoi(buf);
+        }
+        if (log_level < 1)
+        {
+            log_level = 1;
+        }
+        else if (log_level > 8)
+        {
+            log_level = 4;
+        }
+
+        /*
+            1 : Emergency (not used - logging will be disabled)
+            2 : Alert (not used - logging will be disabled)
+            3 : Critical
+            4 : Error
+            5 : Warning
+            6 : Notice
+            7 : Info
+            8 : Debug
+        */
+        fprintf(fp, "log-level %d\n", log_level);
+    }
+    /*
+       Enable inactive mode: When server begins operation and it detects that
+       required interfaces are not ready, error message is printed and server
+       exits. However, if inactive mode is enabled, server sleeps instead and
+       wait for required interfaces to become operational.
+    */
+    fprintf(fp, "inactive-mode\n");
+
+    //strict RFC compliance rfc3315 Section 13
+    fprintf(fp, "drop-unicast\n");
+
+    //Intel Proposed RDKB Generic Bug Fix from XB6 SDK
+    fprintf(fp, "reconfigure-enabled 1\n");
+
+    if ( g_dhcpv6_server_type != DHCPV6_SERVER_TYPE_STATEFUL )
+        fprintf(fp, "stateless\n");
+
+    for ( Index = 0; Index < uDhcpv6ServerPoolNum; Index++ )
+    {
+        /* We need get interface name according to Interface field*/
+        if ( !sDhcpv6ServerPool[Index].Cfg.bEnabled )
+            continue;
+
+        fprintf(fp, "iface %s {\n", COSA_DML_DHCPV6_SERVER_IFNAME);
+
+        if (g_dhcpv6_server_type != DHCPV6_SERVER_TYPE_STATEFUL ) 
+            goto OPTIONS;
+
+        if ( sDhcpv6ServerPool[Index].Cfg.RapidEnable ){
+            fprintf(fp, "   rapid-commit yes\n");
+        }
+
+#ifdef CONFIG_CISCO_DHCP6S_REQUIREMENT_FROM_DPC3825
+        if ( sDhcpv6ServerPool[Index].Cfg.UnicastEnable ){
+            char globalAddress[64] = {0};
+            commonSyseventGet("lan_ipaddr_v6", globalAddress, sizeof(globalAddress));
+            if ( strlen(globalAddress) > 0 )
+                fprintf(fp, "   unicast %s\n", globalAddress);
+        }
+
+        fprintf(fp, "   iface-max-lease %d\n", sDhcpv6ServerPool[Index].Cfg.IANAAmount );
+#endif
+
+        /* on GUI, we will limit the order to be [1-256]*/
+        fprintf(fp, "   preference %d\n", 255); /*256-(sDhcpv6ServerPool[Index].Cfg.Order%257));*/
+
+        /*begin class
+                    fc00:1:0:0:4::/80,fc00:1:0:0:5::/80,fc00:1:0:0:6::/80
+                */
+        if ( sDhcpv6ServerPool[Index].Cfg.IANAEnable && sDhcpv6ServerPool[Index].Info.IANAPrefixes[0] )
+        {
+            pTmp1 = AnscCloneString((char*)sDhcpv6ServerPool[Index].Info.IANAPrefixes);              
+            pTmp3 = pTmp1;
+
+            for (pTmp2 = pTmp1; ; pTmp2 = NULL) 
+            {
+                pTmp1 = strtok_r(pTmp2, ",", &saveptr);
+                if (pTmp1 == NULL)
+                    break;
+
+                /* This pTmp1 is IP.Interface.{i}.IPv6Prefix.{i}., we need ipv6 address(eg:2000:1:0:0:6::/64) according to it*/
+                rc = sprintf_s((char*)prefixFullName, sizeof(prefixFullName), "%sPrefix",pTmp1);
+                if(rc < EOK)
+                {
+                    ERR_CHK(rc);
+                }
+                uSize = sizeof(prefixValue);
+                returnValue = g_GetParamValueString(g_pDslhDmlAgent, prefixFullName, prefixValue, &uSize);
+                if ( returnValue != 0 )
+                {
+                    CcspTraceWarning(("_cosa_dhcpsv6_refresh_config -- g_GetParamValueString for iana:%d\n", returnValue));
+                }
+
+                fprintf(fp, "   class {\n");
+
+#ifdef CONFIG_CISCO_DHCP6S_REQUIREMENT_FROM_DPC3825
+                /*When enable EUI64, the pool prefix value must use xxx/64 format*/
+                if ( sDhcpv6ServerPool[Index].Cfg.EUI64Enable){
+                    fprintf(fp, "       share 1000\n");
+                }
+
+                /*prefix value should be: xxxx/64 */
+                fprintf(fp, "       pool %s\n", prefixValue );
+#else
+                /*prefix value May be: 2001:01:02::/64 or 2001:0001:0001:001::/64 
+                                    ::/ is necessary.
+                                    We need translate them to valid value. 
+                                 */
+                {
+                    int i = _ansc_strlen((const char*)prefixValue);
+                    int j = 0;
+                    while( (prefixValue[i-1] != '/') && ( i > 0 ) )
+                        i--;
+
+                    if ( i == 0 ){
+                        CcspTraceWarning(("_cosa_dhcpsv6_refresh_config -- iana:%s is error\n", prefixValue));
+                    }
+
+                    if ( ( prefixValue[i-2] != ':' ) || ( prefixValue[i-3] != ':' ) ){
+                        CcspTraceWarning(("_cosa_dhcpsv6_refresh_config -- iana:%s is error\n", prefixValue));
+                    }
+
+                    /* We just delete last '/' here */
+                    prefixValue[i-1] = '\0';
+
+                    /* skip '::/'  */
+                    i = i-3;
+                    while(  i > 0 ) {
+                        if ( prefixValue[i-1] == ':' )
+                            j++;
+                        i--;
+                    }
+
+                    /* delete one last ':' becaues there are 4 parts in this prefix*/
+                    if ( j == 3 )
+                        prefixValue[_ansc_strlen(prefixValue)-1] = '\0';
+
+                }
+   
+                poolValueFill(fp, prefixValue, (const char*)sDhcpv6ServerPool[Index].Cfg.PrefixRangeBegin, (const char*) sDhcpv6ServerPool[Index].Cfg.PrefixRangeEnd, Index);
+
+#endif
+
+                /*we need get two time values */
+                {
+				char s_iapd_pretm[32] = {0};
+				char s_iapd_vldtm[32] = {0};
+				ULONG  iapd_pretm, iapd_vldtm =0;
+			
+#if defined(FEATURE_RDKB_CONFIGURABLE_WAN_INTERFACE)
+                /* This pTmp1 is IP.Interface.{i}.IPv6Prefix.{i}., Fetch Interface Name from it*/
+                int index, prefixIndex;
+                char dmName[256] ={0};
+                char dmValue[64] ={0};
+                char sysEventName[256] ={0};
+
+                sscanf (pTmp1,"Device.IP.Interface.%d.IPv6Prefix.%d.", &index, &prefixIndex);
+
+                rc = sprintf_s((char*)dmName, sizeof(dmName), "Device.IP.Interface.%d.Name",index);
+                if(rc < EOK)
+                {
+                    ERR_CHK(rc);
+                }
+
+                uSize = sizeof(dmValue);
+                returnValue = g_GetParamValueString(g_pDslhDmlAgent, dmName, dmValue, &uSize);
+                if ( returnValue != 0 )
+                {
+                    CcspTraceWarning(("_cosa_dhcpsv6_refresh_config -- g_GetParamValueString for iana:%d\n", returnValue));
+                }
+
+                memset( sysEventName, 0, sizeof(sysEventName));
+                snprintf(sysEventName, sizeof(sysEventName), COSA_DML_WANIface_PREF_PRETM_SYSEVENT_NAME, dmValue);
+                commonSyseventGet(sysEventName, s_iapd_pretm, sizeof(s_iapd_pretm));
+
+                memset( sysEventName, 0, sizeof(sysEventName));
+                snprintf(sysEventName, sizeof(sysEventName), COSA_DML_WANIface_PREF_VLDTM_SYSEVENT_NAME, dmValue);
+                commonSyseventGet(sysEventName, s_iapd_vldtm, sizeof(s_iapd_vldtm));
+#else
+                commonSyseventGet(COSA_DML_DHCPV6C_PREF_PRETM_SYSEVENT_NAME, s_iapd_pretm, sizeof(s_iapd_pretm));
+                commonSyseventGet(COSA_DML_DHCPV6C_PREF_VLDTM_SYSEVENT_NAME, s_iapd_vldtm, sizeof(s_iapd_vldtm));
+#endif
+
+				sscanf(s_iapd_pretm, "%lu", &iapd_pretm);
+				sscanf(s_iapd_vldtm, "%lu", &iapd_vldtm);
+				
+				if (sDhcpv6ServerPool[Index].Cfg.LeaseTime <= -1 ) {
+					T1 = T2 = preferedTime = validTime = 0xFFFFFFFF;
+				}else{
+					T1           = iapd_pretm/2;
+					T2           = (ULONG)(iapd_pretm*80.0/100);
+					preferedTime = iapd_pretm;
+					validTime    = iapd_vldtm;
+				}
+
+				fprintf(fp, "       T1 %lu\n", T1);
+				fprintf(fp, "       T2 %lu\n", T2);
+				/*CID:185755 Unused Value Fix*/
+				fprintf(fp, "       prefered-lifetime %lu\n", preferedTime);
+				/*CID:185758 Unused Value Fix*/
+				fprintf(fp, "       valid-lifetime %lu\n", validTime);			
+			}	              
+                fprintf(fp, "   }\n");
+		}
+            AnscFreeMemory(pTmp3);
+       }
+
+OPTIONS:
+        /* For options */
+        for ( Index2 = 0 ; Index2 < uDhcpv6ServerPoolOptionNum[Index]; Index2++ )
+        {
+            if ( !sDhcpv6ServerPoolOption[Index][Index2].bEnabled )
+                continue;
+            
+            for ( Index3 = 0; Index3 < sizeof(tagList)/sizeof(struct DHCP_TAG);Index3++ )
+            {
+                if (tagList[Index3].tag != (int)sDhcpv6ServerPoolOption[Index][Index2].Tag )
+                    continue;
+                else
+                    break;
+            }
+
+            if ( Index3 >= sizeof(tagList)/sizeof(struct DHCP_TAG) )
+                continue;
+
+            // During captive portal no need to pass DNS
+            // Check the reponse code received from Web Service
+
+            iresCode = 0;
+
+            if((responsefd = fopen(networkResponse, "r")) != NULL)
+            {
+                if(fgets(responseCode, sizeof(responseCode), responsefd) != NULL)
+                {
+                    iresCode = atoi(responseCode);
+                }
+
+                /* RDKB-6780, CID-33149, free unused resources before return */
+                //ARRISXB6-7321
+                fclose(responsefd);
+                responsefd = NULL;
+            }
+
+            // Get value of redirection_flag
+            /* CID: 55578 Array compared against 0*/
+            if(!syscfg_get( NULL, "redirection_flag", buf, sizeof(buf)))
+            {
+                if ((strncmp(buf,"true",4) == 0) && iresCode == 204)
+                {
+                        inWifiCp = 1;
+                        CcspTraceWarning((" _cosa_dhcpsv6_refresh_config -- Box is in captive portal mode \n"));
+                }
+                else
+                {
+                        //By default isInCaptivePortal is false
+                        CcspTraceWarning((" _cosa_dhcpsv6_refresh_config -- Box is not in captive portal mode \n"));
+                }
+            }
+
+        char rfCpEnable[6] = {0};
+        char rfCpMode[6] = {0};
+        int inRfCaptivePortal = 0;
+
+        /* CID: 55578 Array compared against 0*/
+        if(!syscfg_get(NULL, "enableRFCaptivePortal", rfCpEnable, sizeof(rfCpEnable)))
+        {
+          if (strncmp(rfCpEnable,"true",4) == 0)
+          {
+              /* CID: 55578 Array compared against 0*/
+              if(!syscfg_get(NULL, "rf_captive_portal", rfCpMode,sizeof(rfCpMode)))
+              {
+                 if (strncmp(rfCpMode,"true",4) == 0)
+                 {
+                    inRfCaptivePortal = 1;
+                    CcspTraceWarning((" _cosa_dhcpsv6_refresh_config -- Box is in RF captive portal mode \n"));
+                 }
+              }
+          }
+        }
+
+        if((inWifiCp == 1) || (inRfCaptivePortal == 1))
+        {
+            isInCaptivePortal = TRUE;
+        }
+
+            if ( sDhcpv6ServerPoolOption[Index][Index2].PassthroughClient[0] )
+            {
+                /* this content get from v6 client directly. If there is problem, change to 
+                                get from data model tree
+                            */
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+            {
+                unsigned char IsLANULAFeatureApplicable  = FALSE,
+                              IsSecureWebUIEnabled       = FALSE,
+                              IsValidDynamicDNSAvailable = FALSE,
+                              IsValidStaticDNSAvailable  = FALSE;
+                char l_cSecWebUI_Enabled[8] = {0};
+
+                if (TRUE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_LANULA,INPUT_SOURCE_TYPE_SYSCFG))
+                {
+                    IsLANULAFeatureApplicable = TRUE;
+                }
+
+                syscfg_get(NULL, "SecureWebUI_Enable", l_cSecWebUI_Enabled, sizeof(l_cSecWebUI_Enabled));
+                if (!strncmp(l_cSecWebUI_Enabled, "true", 4)) 
+                {
+                    IsSecureWebUIEnabled = TRUE;
+                }
+
+                /** 
+                 * When LAN ULA(Unique Local Address) is not applicable then SecureWebUI Enabled then 
+                 * we can consider DNSServers has been enabled for LAN
+                 **/
+
+                if ( ( FALSE == IsLANULAFeatureApplicable ) &&
+                     ( TRUE == IsSecureWebUIEnabled ) )
+                {
+                    sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled = 1;
+                }
+
+                /** Handling for Option Tag 23 */
+                if ( sDhcpv6ServerPoolOption[Index][Index2].Tag == 23 )
+                {
+                    char dns_str[256] = {0};
+                    char dyn_dns[256] = {0};
+                    char static_dns[256] = {0};
+                    int ula_enable = 0;
+                    int result = 0;
+
+                    CcspTraceInfo(("%s-%d _cosa_dhcpsv6_refresh_config -- Tag is 23 \n", __FUNCTION__, __LINE__));
+
+                    if( TRUE == IsLANULAFeatureApplicable )
+                    {
+                        result = getLanUlaInfo(&ula_enable);
+                        if(result != 0) 
+                        {
+                            fprintf(stderr, "getLanIpv6Info failed");
+                            return;
+                        }
+                    }
+
+                    sysevent_get(sysevent_fd_global, sysevent_token_global, "wan6_ns", dyn_dns, sizeof(dyn_dns));
+                    if ( '\0' != dyn_dns[ 0 ] )
+                    {
+                        format_dibbler_option(dyn_dns);
+                        IsValidDynamicDNSAvailable = TRUE;
+                    }
+
+                    commonSyseventGet("lan_ipaddr_v6", static_dns, sizeof(static_dns));
+                    if ( '\0' != static_dns[ 0 ] )
+                    {
+                        IsValidStaticDNSAvailable = TRUE;
+                    }
+
+                    CcspTraceInfo(("%s-%d, CPFlag:%d SecureWEBUIFlag:%d LANULAFlag:[%d,%s] DynamicDNSFlag:[%d,%s] StaticDNSFlag:[%d,%s] DNSServersEnabled:[%d,%s]\n",
+                                                    __FUNCTION__, 
+                                                    __LINE__,
+                                                    isInCaptivePortal,
+                                                    IsSecureWebUIEnabled,
+                                                    IsLANULAFeatureApplicable,
+                                                    (ula_enable) ? "Enabled" : "Disabled",
+                                                    IsValidDynamicDNSAvailable,
+                                                    (IsValidDynamicDNSAvailable) ? dyn_dns : "NA",
+                                                    IsValidStaticDNSAvailable,
+                                                    (IsValidStaticDNSAvailable) ? static_dns : "NA",
+                                                    sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled,
+                                                    (sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled) ? sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServers : "NA" ));
+
+                    if ( 1 == sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled )
+                    {
+					   rc = strcpy_s( dns_str, sizeof(dns_str), (char*)sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServers );
+					   ERR_CHK(rc);
+					   CosaDmlDhcpv6s_format_DNSoption( dns_str );
+
+					   //Check device is in captive portal mode or not
+					   if ( 1 == isInCaptivePortal )
+					   {
+                            /**
+                             * Captive Portal Enabled Case
+                             * Case 1: When Secure WEBUI Enabled and LAN ULA Disabled then we should go ahead of either valid static or dynamic DNS
+                             * Case 2: When Secure WEBUI Enabled and LAN ULA Enabled then we should go ahead only with ULA DNS
+                             */
+                            if ( ( TRUE == IsSecureWebUIEnabled ) && ( 0 == ula_enable ) )
+                            {
+                                if ( '\0' != dns_str[ 0 ] )
+                                {
+                                    if ( IsValidStaticDNSAvailable )
+                                    {
+                                        fprintf(fp, "#	 option %s %s,%s\n", tagList[Index3].cmdstring, static_dns, dns_str);
+                                    }
+                                    else
+                                    {
+                                        fprintf(fp, "#	 option %s %s\n", tagList[Index3].cmdstring, dns_str);
+                                    }
+                                }
+                                else
+                                {
+                                    if ( IsValidDynamicDNSAvailable )
+                                    {
+                                        if ( IsValidStaticDNSAvailable )
+                                        {
+                                            fprintf(fp, "#    option %s %s,%s\n", tagList[Index3].cmdstring, static_dns, dyn_dns);
+                                        }
+                                        else
+                                        {
+                                            fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, dyn_dns);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if ( IsValidStaticDNSAvailable )
+                                        {
+                                            fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, static_dns);
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                fprintf(fp, "#	 option %s %s\n", tagList[Index3].cmdstring, dns_str);
+                            }
+					   }
+					   else
+					   {
+                            /**
+                             * Captive Portal Disabled Case
+                             * Case 1: When Secure WEBUI Enabled and LAN ULA Disabled then we should go ahead of either valid static or dynamic DNS
+                             * Case 2: When Secure WEBUI Enabled and LAN ULA Enabled then we should go ahead only with ULA DNS
+                             */
+                            if ( ( TRUE == IsSecureWebUIEnabled ) && ( 0 == ula_enable ) )
+                            {
+                                if ( '\0' != dns_str[ 0 ] )
+                                {
+                                    if ( IsValidStaticDNSAvailable )
+                                    {
+                                        if ( IsValidDynamicDNSAvailable )
+                                        {
+                                            fprintf(fp, "	option %s %s,%s,%s\n", tagList[Index3].cmdstring, static_dns, dns_str, dyn_dns);
+                                        }
+                                        else
+                                        {
+                                            fprintf(fp, "	option %s %s,%s\n", tagList[Index3].cmdstring, static_dns, dns_str);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if ( IsValidDynamicDNSAvailable )
+                                        {
+                                            fprintf(fp, "	option %s %s,%s\n", tagList[Index3].cmdstring, dyn_dns, dns_str);
+                                        }
+                                        else
+                                        {
+                                            fprintf(fp, "	option %s %s\n", tagList[Index3].cmdstring, dns_str);
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if ( IsValidStaticDNSAvailable )
+                                    {
+                                        if ( '\0' != dyn_dns[ 0 ] )
+                                        {
+                                            fprintf(fp, "	option %s %s,%s\n", tagList[Index3].cmdstring, static_dns,dyn_dns);
+                                        }
+                                        else
+                                        {
+                                            fprintf(fp, "	option %s %s\n", tagList[Index3].cmdstring, static_dns);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if ( IsValidDynamicDNSAvailable )
+                                        {
+                                            fprintf(fp, "	option %s %s\n", tagList[Index3].cmdstring, dyn_dns);
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if ( '\0' != dns_str[ 0 ] )
+                                {
+                                    fprintf(fp, "    option %s %s\n", tagList[Index3].cmdstring, dns_str);
+                                } 
+                            }
+					   }
+					
+					   CcspTraceWarning(("%s %d - DNSServersEnabled:%d DNSServers:%s\n", __FUNCTION__, 
+																						 __LINE__,
+																						 sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled,
+																						 sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServers ));
+                    }
+					else
+					{
+						sysevent_get(sysevent_fd_global, sysevent_token_global, "wan6_ns", dns_str, sizeof(dns_str));
+                        CcspTraceInfo(("%s-%d, wan6_ns:%s for Tag 23\n",__FUNCTION__,__LINE__, (dns_str[0] != '\0') ?  dns_str : "NA" ));
+						if (dns_str[0] != '\0') {
+							format_dibbler_option(dns_str);
+							if( isInCaptivePortal == TRUE )
+							{
+								fprintf(fp, "#	  option %s %s\n", tagList[Index3].cmdstring, dns_str);
+							}
+							else
+							{
+								//By default isInCaptivePortal is false
+								fprintf(fp, "	option %s %s\n", tagList[Index3].cmdstring, dns_str);
+							}
+						}
+					}
+                }
+                else if ( sDhcpv6ServerPoolOption[Index][Index2].Tag == 24 ) /** Handling for Option Tag 24 */
+                {
+                    char domain_str[256] = {0};
+                    
+                    CcspTraceWarning(("_cosa_dhcpsv6_refresh_config -- Tag is 24 \n"));
+
+                    // When valid ipv6_dnssl available case
+                    memset(domain_str, 0, sizeof(domain_str));
+                    sysevent_get(sysevent_fd_global, sysevent_token_global, "ipv6_dnssl", domain_str, sizeof(domain_str));
+                    if (domain_str[0] != '\0') 
+                    {
+                        format_dibbler_option(domain_str);
+                        if( isInCaptivePortal == TRUE )
+                        {
+                            fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, domain_str);
+                        }
+                        else
+                        {
+                            fprintf(fp, "     option %s %s\n", tagList[Index3].cmdstring, domain_str);
+                        }
+                    }
+
+                    // When valid ipv6_domain_name case
+                    memset(domain_str, 0, sizeof(domain_str));
+                    sysevent_get(sysevent_fd_global, sysevent_token_global, "ipv6_domain_name", domain_str, sizeof(domain_str));
+                    if (domain_str[0] != '\0') 
+                    {
+                        if( isInCaptivePortal == TRUE )
+                        {
+                            fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, domain_str);
+                        }
+                        else
+                        {
+                            fprintf(fp, "     option %s %s\n", tagList[Index3].cmdstring, domain_str);
+                        }
+                    }
+                }
+                else if (sDhcpv6ServerPoolOption[Index][Index2].Tag == 17) /** Handling for Option Tag 17 */
+                {
+                    char vendor_spec[512] = {0};
+                    sysevent_get(sysevent_fd_global, sysevent_token_global, "vendor_spec", vendor_spec, sizeof(vendor_spec));
+                    if (vendor_spec[0] != '\0') {
+                        fprintf(fp, "    option %s %s\n", tagList[Index3].cmdstring, vendor_spec);
+                    }
+                    else
+                    {
+                        CcspTraceWarning(("vendor_spec sysevent failed to get, so not updating vendor_spec information so far this product may or maynot suppport Tag17(VendorSpec) \n"));
+                    }
+                }
+            }
+#else
+                for ( Index4 = 0; Index4 < g_recv_option_num; Index4++ )
+                {
+                    if ( g_recv_options[Index4].Tag != sDhcpv6ServerPoolOption[Index][Index2].Tag  )
+                        continue;
+                    else
+                        break;
+                }
+                ULONG ret = 0;
+                if ( Index4 >= g_recv_option_num )
+                    continue;
+
+                /* We need to translate hex to normal string */
+                if ( g_recv_options[Index4].Tag == 23 )
+                { //dns
+                   char dnsStr[ 256 ] = { 0 };
+                   char l_cSecWebUI_Enabled[8] = {0};
+                   syscfg_get(NULL, "SecureWebUI_Enable", l_cSecWebUI_Enabled, sizeof(l_cSecWebUI_Enabled));
+				   
+				   /* Static DNS Servers */
+				   if( 1 == sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled )
+				   {
+					  rc = strcpy_s( dnsStr, sizeof(dnsStr), (const char * __restrict__)sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServers );
+					  ERR_CHK(rc);
+					  CosaDmlDhcpv6s_format_DNSoption( dnsStr );
+
+					  // Check device is in captive portal mode or not
+					  if( 1 == isInCaptivePortal )
+					  {
+                                                  if (!strncmp(l_cSecWebUI_Enabled, "true", 4))
+                                                  {
+                                                      char static_dns[256] = {0};
+                                                      commonSyseventGet("lan_ipaddr_v6", static_dns, sizeof(static_dns));
+                                                      if ( '\0' != dnsStr[ 0 ] )
+                                                      {
+                                                          if ( '\0' != static_dns[ 0 ] )
+                                                          {
+                                                              fprintf(fp, "#    option %s %s,%s\n", tagList[Index3].cmdstring, static_dns, dnsStr);
+                                                          }
+                                                          else
+                                                          {
+                                                              fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, dnsStr);
+                                                          }
+                                                      }
+                                                      else
+                                                      {
+                                                          char dyn_dns[256] = {0};
+                                                          ret = CosaDmlDHCPv6sGetDNS((char*)g_recv_options[Index4].Value, dyn_dns, sizeof(dyn_dns) );
+                                                          if ( '\0' != dyn_dns[ 0 ] )
+                                                          {
+                                                              if ( '\0' != static_dns[ 0 ] )
+                                                              {
+                                                                  fprintf(fp, "#    option %s %s,%s\n", tagList[Index3].cmdstring, static_dns, dyn_dns);
+                                                              }
+                                                              else
+                                                              {
+                                                                  fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, dyn_dns);
+                                                              }
+                                                          }
+                                                          else
+                                                          {
+                                                              if ( '\0' != static_dns[ 0 ] )
+                                                              {
+                                                                  fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, static_dns);
+                                                              }
+                                                          }
+                                                      }
+                                                  }
+                                                  else
+                                                  {
+						      fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, dnsStr);
+                                                  }
+					  }
+					  else
+					  {
+                                                  if (!strncmp(l_cSecWebUI_Enabled, "true", 4))
+                                                  {
+                                                      char static_dns[256] = {0};
+                                                      commonSyseventGet("lan_ipaddr_v6", static_dns, sizeof(static_dns));
+                                                      char dyn_dns[256] = {0};
+                                                      ret = CosaDmlDHCPv6sGetDNS((char*)g_recv_options[Index4].Value, dyn_dns, sizeof(dyn_dns) );
+                                                      if ( '\0' != dnsStr[ 0 ] )
+                                                      {
+                                                          if ( '\0' != static_dns[ 0 ] )
+                                                          {
+                                                              if ( '\0' != dyn_dns[ 0 ] )
+                                                              {
+						                  fprintf(fp, "    option %s %s,%s,%s\n", tagList[Index3].cmdstring, static_dns, dnsStr, dyn_dns);
+                                                              }
+                                                              else
+                                                              {
+                                                                  fprintf(fp, "    option %s %s,%s\n", tagList[Index3].cmdstring, static_dns, dnsStr);
+                                                              }
+                                                          }
+                                                          else
+                                                          {
+                                                              if ( '\0' != dyn_dns[ 0 ] )
+                                                              {
+                                                                  fprintf(fp, "    option %s %s,%s\n", tagList[Index3].cmdstring, dyn_dns, dnsStr);
+                                                              }
+                                                              else
+                                                              {
+                                                                  fprintf(fp, "     option %s %s\n", tagList[Index3].cmdstring, dnsStr);
+                                                              }
+                                                          }
+                                                               
+                                                      }
+                                                      else
+                                                      {
+                                                          if ( '\0' != static_dns[ 0 ] )
+                                                          {
+                                                              if ( '\0' != dyn_dns[ 0 ] )
+                                                              {
+                                                                  fprintf(fp, "    option %s %s,%s\n", tagList[Index3].cmdstring, static_dns, dyn_dns);
+                                                              }
+                                                              else
+                                                              {
+                                                                  fprintf(fp, "     option %s %s\n", tagList[Index3].cmdstring, static_dns);
+                                                              }
+                                                          }
+                                                          else
+                                                          {
+                                                              if ( '\0' != dyn_dns[ 0 ] )
+                                                              {
+                                                                  fprintf(fp, "     option %s %s\n", tagList[Index3].cmdstring, dyn_dns);
+                                                              }
+                                                          }
+                                                           
+                                                      }
+                                                  }
+                                                  else
+                                                  {
+						      fprintf(fp, "     option %s %s\n", tagList[Index3].cmdstring, dnsStr);
+                                                  }
+					  }
+
+					  CcspTraceWarning(("%s %d - DNSServersEnabled:%d DNSServers:%s\n", __FUNCTION__, 
+					  																	__LINE__,
+					  																	sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled,
+					  																	sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServers ));
+				   }
+				   else
+				   {
+#if defined(_COSA_BCM_ARM_)
+					   ret=commonSyseventGet("wan6_ns", dnsStr, sizeof(dnsStr));
+#else
+                       ret = CosaDmlDHCPv6sGetDNS((char *)g_recv_options[Index4].Value, dnsStr, sizeof(dnsStr) );
+#endif
+					   if ( !ret )
+                       {
+                           if ( '\0' != dnsStr[ 0 ] )
+                           {
+#if defined(_COSA_BCM_ARM_)
+                               format_dibbler_option(dnsStr);
+#endif
+                               // Check device is in captive portal mode or not
+                               if ( 1 == isInCaptivePortal )
+                               {
+                                   fprintf(fp, "#	 option %s %s\n", tagList[Index3].cmdstring, dnsStr);
+                               }
+                               else
+                               {
+                                   fprintf(fp, "    option %s %s\n", tagList[Index3].cmdstring, dnsStr);
+                               }
+                           }
+                       }
+                   }
+               }
+                else if ( g_recv_options[Index4].Tag == 24 )
+                { //domain
+                    pServerOption =    CosaDmlDhcpv6sGetStringFromHex((char *)g_recv_options[Index4].Value);
+                    if ( pServerOption )
+                        fprintf(fp, "    option %s %s\n", tagList[Index3].cmdstring, pServerOption);
+                }else{
+                    if ( pServerOption )
+                        fprintf(fp, "    option %s 0x%s\n", tagList[Index3].cmdstring, pServerOption);
+                }
+#endif
+            }
+            else
+            {
+                /* We need to translate hex to normal string */
+                if ( sDhcpv6ServerPoolOption[Index][Index2].Tag == 23 )
+                { //dns
+                    char dns_str[256] = {0};
+
+					/* Static DNS Servers */
+					if( 1 == sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled )
+					{
+					   rc = strcpy_s( dns_str, sizeof(dns_str), (char*)sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServers );
+					   ERR_CHK(rc);
+					   CosaDmlDhcpv6s_format_DNSoption( dns_str );
+					
+					   // Check device is in captive portal mode or not
+					   if( 1 == isInCaptivePortal )
+					   {
+						   fprintf(fp, "#	 option %s %s\n", tagList[Index3].cmdstring, dns_str);
+					   }
+					   else
+					   {   
+                                                   fprintf(fp, "	option %s %s\n", tagList[Index3].cmdstring, dns_str);           
+					   }
+                                                
+					
+					   CcspTraceWarning(("%s %d - DNSServersEnabled:%d DNSServers:%s\n", __FUNCTION__, 
+																						 __LINE__,
+																						 sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled,
+																						 sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServers ));
+					}
+					else
+					{
+						if ( _ansc_strstr((const char*)sDhcpv6ServerPoolOption[Index][Index2].Value, ":") )
+							pServerOption = (char*)sDhcpv6ServerPoolOption[Index][Index2].Value;
+						else
+							pServerOption = CosaDmlDhcpv6sGetAddressFromString((char*)sDhcpv6ServerPoolOption[Index][Index2].Value);
+	
+						if ( pServerOption ){
+#if defined(_XB6_PRODUCT_REQ_) && defined(_COSA_BCM_ARM_)
+					    if( isInCaptivePortal == TRUE ) {
+									fprintf(fp, "#	  option %s %s\n", tagList[Index3].cmdstring, pServerOption);
+							}
+#else
+							fprintf(fp, "	 option %s %s\n", tagList[Index3].cmdstring, pServerOption);
+#endif
+						}
+					}
+                }
+                else if ( g_recv_options[Index4].Tag == 24 )
+                { //domain
+                    pServerOption = CosaDmlDhcpv6sGetStringFromHex((char*)g_recv_options[Index4].Value);
+
+                    if ( pServerOption ){
+#if defined(_XB6_PRODUCT_REQ_) && defined(_COSA_BCM_ARM_)
+			 if( isInCaptivePortal == TRUE ) {
+                                fprintf(fp, "#    option %s %s\n", tagList[Index3].cmdstring, pServerOption);
+                        }
+#else
+                        fprintf(fp, "    option %s %s\n", tagList[Index3].cmdstring, pServerOption);
+#endif
+                    } 
+                }else
+
+                    if ( pServerOption ){
+#if defined(_XB6_PRODUCT_REQ_) && defined(_COSA_BCM_ARM_)
+			 if( isInCaptivePortal == TRUE ) {
+                            fprintf(fp, "#    option %s 0x%s\n", tagList[Index3].cmdstring, pServerOption);
+                        }
+#else
+                        fprintf(fp, "    option %s 0x%s\n", tagList[Index3].cmdstring, pServerOption);
+#endif
+                }
+            }
+
+        }     
+
+        fprintf(fp, "}\n");
+    }
+    
+    if(fp != NULL)
+      fclose(fp);
+
+
+#if (!defined _COSA_INTEL_USG_ARM_) && (!defined _COSA_BCM_ARM_) && (!defined _COSA_BCM_MIPS_)
+    /*we will copy the updated conf file at once*/
+    if (rename(TMP_SERVER_CONF, SERVER_CONF_LOCATION))
+        CcspTraceWarning(("%s rename failed %s\n", __FUNCTION__, strerror(errno)));
+#endif
+
+if (stat(SERVER_CONF_LOCATION, &check_ConfigFile) == -1) {
+	commonSyseventSet("dibbler_server_conf-status","");
+}
+else if (check_ConfigFile.st_size == 0) {
+        commonSyseventSet("dibbler_server_conf-status","empty");
+}
+else {
+        commonSyseventSet("dibbler_server_conf-status","ready");
+}
+
+
+EXIT:
+
+    return;
+}
+
+#elif defined(_COSA_INTEL_USG_ARM_) || defined(_COSA_BCM_ARM_)
 
 void __cosa_dhcpsv6_refresh_config()
 {
@@ -5955,8 +6887,13 @@ CosaDmlDhcpv6sSetType
         /* We need enable server */
         CcspTraceDebug(("%s,%d: Calling CosaDmlDHCPv6sTriggerRestart(FALSE)...\n", __FUNCTION__, __LINE__));
         CosaDmlDHCPv6sTriggerRestart(FALSE);
-#ifdef _HUB4_PRODUCT_REQ_
-        v_secure_system("sysevent set zebra-restart");
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+    if( TRUE == IsThisCurrentPartnerID("sky-") )
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
+        {
+            v_secure_system("sysevent set zebra-restart");
+        }
 #endif
     }
 
@@ -7496,11 +8433,16 @@ int dhcpv6_assign_global_ip(char * prefix, char * intfName, char * ipAddr)
         return 1;
     }
 
-#ifdef _HUB4_PRODUCT_REQ_
-    if(strncmp(intfName, COSA_DML_DHCPV6_SERVER_IFNAME, strlen(intfName)) == 0)
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+    if( TRUE == IsThisCurrentPartnerID("sky-") )
+#endif /* _SCER11BEL_PRODUCT_REQ_ */
     {
-        snprintf(ipAddr, 128, "%s1", globalIP);
-        return 0;
+        if(strncmp(intfName, COSA_DML_DHCPV6_SERVER_IFNAME, strlen(intfName)) == 0)
+        {
+            snprintf(ipAddr, 128, "%s1", globalIP);
+            return 0;
+        }
     }
 #endif
 
@@ -7618,7 +8560,13 @@ void CosaDmlDhcpv6sRebootServer()
 
     fd = open(DHCPV6S_SERVER_PID_FILE, O_RDONLY);
 /* dibbler-server process start fix for HUB4 and ADA */
-#if defined (_HUB4_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+    FILE *fp_bin = NULL;
+    char binbuff[64] = {0};
+    fp_bin = v_secure_popen("r","ps|grep %s|grep -v grep", SERVER_BIN);
+    _get_shell_output(fp_bin, binbuff, sizeof(binbuff));
+    if ((fd < 0) || ((!strstr(binbuff, SERVER_BIN)) && ( TRUE == IsThisCurrentPartnerID("sky-") )) ) {
+#elif defined (_HUB4_PRODUCT_REQ_)
     FILE *fp_bin = NULL;
     char binbuff[64] = {0};
     fp_bin = v_secure_popen("r","ps|grep %s|grep -v grep", SERVER_BIN);
@@ -7631,9 +8579,14 @@ void CosaDmlDhcpv6sRebootServer()
         char out[128];
 
 /* dibbler-server process start fix for HUB4 and ADA */
-#if defined (_HUB4_PRODUCT_REQ_)
-        if(fd >= 0)
-            close(fd);
+#if defined (_HUB4_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+    if( TRUE == IsThisCurrentPartnerID("sky-") )
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
+        {
+            if(fd >= 0)
+            close(fd);   
+        }
 #endif
         /*CID: 66130 Unchecked return value*/
         if((ANSC_STATUS_SUCCESS == is_usg_in_bridge_mode(&isBridgeMode)) &&
@@ -9011,7 +9964,7 @@ dhcpv6c_dbg_thrd(void * in)
                 remove_single_quote(v6pref);
                 remove_single_quote(preflen);
                 pref_len = atoi(preflen);
-                CcspTraceDebug(("%s,%d: v6addr=%s, v6pref=%s, pref_len=%d\n", __FUNCTION__, __LINE__, v6addr, v6pref, pref_len));
+                CcspTraceInfo(("%s,%d: v6addr=%s, v6pref=%s, pref_len=%d\n", __FUNCTION__, __LINE__, v6addr, v6pref, pref_len));
 
                 pString = (char*)CosaUtilGetFullPathNameByKeyword
                     (
@@ -9651,7 +10604,7 @@ dhcpv6c_dbg_thrd(void * in)
                             }
                             commonSyseventSet("lan_prefix_v6", cmd);
                             CcspTraceInfo(("%s: lan_prefix_v6 is %s ,pref_len is %d\n", __func__,cmd,pref_len));
-			    CcspTraceWarning(("%s: setting lan-restart\n", __FUNCTION__));
+			    CcspTraceWarning(("%s,%d: setting lan-restart\n", __FUNCTION__,__LINE__));
                             commonSyseventSet("lan-restart", "1");
                         }
 #endif
@@ -9786,7 +10739,19 @@ dhcpv6c_dbg_thrd(void * in)
                             if(ret != 0) {
                                 CcspTraceInfo(("Assign global ip error \n"));
                             }
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+                                if( TRUE == IsThisCurrentPartnerID("sky-") )
+                                {
+                                    CcspTraceInfo(("%s Going to set [%s] address on brlan0 interface \n", __FUNCTION__, globalIP));
+                                    v_secure_system("ip -6 addr add %s/64 dev %s valid_lft %d preferred_lft %d",
+                                                    globalIP, COSA_DML_DHCPV6_SERVER_IFNAME, hub4_valid_lft, hub4_preferred_lft);
+                                }
+
+                                commonSyseventSet("lan_ipaddr_v6", globalIP);
+
+                                // send an event to wanmanager that Global-prefix is set
+                                commonSyseventSet("lan_prefix_set", globalIP);
+#elif defined(_HUB4_PRODUCT_REQ_)
                             else {
                                 CcspTraceInfo(("%s Going to set [%s] address on brlan0 interface \n", __FUNCTION__, globalIP));
                                 v_secure_system("ip -6 addr add %s/64 dev %s valid_lft %d preferred_lft %d",
@@ -9815,7 +10780,11 @@ dhcpv6c_dbg_thrd(void * in)
                         }
 #endif
 #else
-#if defined(_HUB4_PRODUCT_REQ_) 
+#if defined(_HUB4_PRODUCT_REQ_)  || defined (_SCER11BEL_PRODUCT_REQ_)
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+                if( TRUE == IsThisCurrentPartnerID("sky-") )
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
+                {
                     commonSyseventGet(SYSEVENT_FIELD_IPV6_PREFIXVLTIME,
                                  hub4_valid_lft, sizeof(hub4_valid_lft));
                     commonSyseventGet(SYSEVENT_FIELD_IPV6_PREFIXPLTIME,
@@ -9841,6 +10810,7 @@ dhcpv6c_dbg_thrd(void * in)
                         // send an event to Sky-pro app manager that Global-prefix is set
                         commonSyseventSet("lan_prefix_set", globalIP);
                     }
+                }
 #endif
 #endif // FEATURE_RDKB_WAN_MANAGER
                         // not the best place to add route, just to make it work
@@ -9852,26 +10822,47 @@ dhcpv6c_dbg_thrd(void * in)
                         /* we need save this for zebra to send RA
                            ipv6_prefix           // xx:xx::/yy
                          */
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+                        if( TRUE == IsThisCurrentPartnerID("sky-") )
+                        {
+                            v_secure_system("sysevent set zebra-restart ");
+                        }
+                        else
+                        {
+                            v_secure_system("sysevent set ipv6_prefix %s ",v6pref);
+                        }
+#else
 #ifndef _HUB4_PRODUCT_REQ_
                         v_secure_system("sysevent set ipv6_prefix %s ",v6pref);
 #else
                         v_secure_system("sysevent set zebra-restart ");
 #endif
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
                         g_dhcpv6_server_prefix_ready = TRUE;
 
 #if defined (_COSA_BCM_ARM_) || defined(_COSA_QCA_ARM_)
 #ifndef _SKY_HUB_COMMON_PRODUCT_REQ_
-                        CcspTraceDebug(("%s,%d: Calling CosaDmlDHCPv6sTriggerRestart(FALSE)...\n", __FUNCTION__, __LINE__));
-                        CosaDmlDHCPv6sTriggerRestart(FALSE);
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+                        if( FALSE == IsThisCurrentPartnerID("sky-") )
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
+                        {
+                            CcspTraceDebug(("%s,%d: Calling CosaDmlDHCPv6sTriggerRestart(FALSE)...\n", __FUNCTION__, __LINE__));
+                            CosaDmlDHCPv6sTriggerRestart(FALSE);
+                        }
 #endif
 #endif /* _COSA_BCM_ARM_ && !_SKY_HUB_COMMON_PRODUCT_REQ_ */
 
                         /*We need get a global ip addres */
 #if defined(_COSA_BCM_ARM_) || defined(INTEL_PUMA7) || defined(_COSA_QCA_ARM_)
 #ifndef _HUB4_PRODUCT_REQ_
-                        /*this is for tchxb6*/
-                        CcspTraceWarning((" %s dhcpv6_assign_global_ip to brlan0 \n", __FUNCTION__));
-                        ret = dhcpv6_assign_global_ip(v6pref, "brlan0", globalIP);
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+                        if( FALSE == IsThisCurrentPartnerID("sky-") )
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
+                        {
+                            /*this is for tchxb6*/
+                            CcspTraceWarning((" %s dhcpv6_assign_global_ip to brlan0 \n", __FUNCTION__));
+                            ret = dhcpv6_assign_global_ip(v6pref, "brlan0", globalIP);
+                        }
 #endif
 #elif defined _COSA_BCM_MIPS_
                         ret = dhcpv6_assign_global_ip(v6pref, COSA_DML_DHCPV6_SERVER_IFNAME, globalIP);
@@ -9938,10 +10929,10 @@ dhcpv6c_dbg_thrd(void * in)
                             }
                             commonSyseventSet("lan_prefix_v6", cmd);
 
-                            CcspTraceWarning(("%s: setting lan-restart\n", __FUNCTION__));
+                            CcspTraceWarning(("%s,%d: setting lan-restart\n", __FUNCTION__,__LINE__));
                             commonSyseventSet("lan-restart", "1");
 
-#if defined (_SKY_HUB_COMMON_PRODUCT_REQ_) || defined(INTEL_PUMA7)
+#if defined (_SKY_HUB_COMMON_PRODUCT_REQ_) || defined(INTEL_PUMA7) || defined (_SCER11BEL_PRODUCT_REQ_)
                             CcspTraceDebug(("%s,%d: Calling CosaDmlDHCPv6sTriggerRestart(FALSE)...\n", __FUNCTION__, __LINE__));
                             CosaDmlDHCPv6sTriggerRestart(FALSE);
 #endif /* _SKY_HUB_COMMON_PRODUCT_REQ_ and INTEL_PUMA7 */

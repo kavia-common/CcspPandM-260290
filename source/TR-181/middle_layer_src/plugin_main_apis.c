@@ -414,7 +414,8 @@ if(id != 0)
     AnscTraceWarning(("  CosaDiagnosticsCreate done!\n"));
     pMyObject->hTime          = (ANSC_HANDLE)CosaTimeCreate();
     AnscTraceWarning(("  CosaTimeCreate done!\n"));
-#if defined(CUSTOM_ULA)     
+
+#if defined(CUSTOM_ULA) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)    
     pMyObject->hLanMngm          = (ANSC_HANDLE)CosaLanManagementCreate();
 #endif
     AnscTraceWarning(("  CosaLanManagementCreate done!\n"));
@@ -470,7 +471,6 @@ if(id != 0)
     pMyObject->hOnboardLogging         = (ANSC_HANDLE)CosaOnboardLoggingCreate();
     AnscTraceWarning(("  CosaOnboardLoggingCreate done!\n"));
 #endif
-
 #if CFG_USE_Event_Displatch
 
     /*create a thread to handle the sysevent asynchronously after all of the dmls created
@@ -486,7 +486,6 @@ if(id != 0)
     webConfigFrameworkInit();
     
     AnscTraceWarning(("  Initializing WebConfig Framework done!\n"));
-
 
     printf("PandM DM initialization done!\n");
     CcspTraceWarning(("RDKB_SYSTEM_BOOT_UP_LOG : PandM DM initialization done!\n"));
@@ -567,7 +566,7 @@ CosaBackEndManagerRemove
         CosaTimeRemove((ANSC_HANDLE)pMyObject->hTime);
     }
 
-#if defined(CUSTOM_ULA)
+#if defined(CUSTOM_ULA) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
     if ( pMyObject->hLanMngm )
     {
         CosaLanManagementRemove((ANSC_HANDLE)pMyObject->hLanMngm);

@@ -68,7 +68,7 @@
 
 #include "dml_tr181_custom_cfg.h"
 #include "cosa_ethernet_dml.h"
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 #include <sys/sysinfo.h>
 #define WAN_INTERFACE_LEN 8
 #define BUFLEN_16 16
@@ -2129,7 +2129,7 @@ Link_GetParamUlongValue
         ULONG*                      puLong
     )
 {
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
     struct sysinfo info            = {0};
     char cWanUpDownTime[BUFLEN_16] = {0};
     ULONG ulWanUpDownTime          = 0;
@@ -2152,7 +2152,7 @@ Link_GetParamUlongValue
 
     if (strcmp(ParamName, "LastChange") == 0)
     {
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
         if ( _ansc_strlen(pEntry->StaticInfo.Name) == 0 )
         {
             ulNameBufSize = sizeof(pEntry->StaticInfo.Name);

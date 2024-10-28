@@ -498,7 +498,7 @@ CosaDmlEthVlanTerminationGetStats
         ULONG                       ulInstanceNumber,
         PCOSA_DML_ETH_STATS         pStats
     );
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 ANSC_STATUS
 CosaDmlEthLinkGetWanUpDownTime
     (

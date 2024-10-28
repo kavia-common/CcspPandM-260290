@@ -49,6 +49,7 @@
 #include "cosa_apis.h"
 #include "plugin_main_apis.h"
 #include "cosa_lanmanagement_internal.h"
+#include "dmsb_tr181_psm_definitions.h"
 
 /***********************************************************************
 

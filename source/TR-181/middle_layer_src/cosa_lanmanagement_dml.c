@@ -101,7 +101,7 @@
     *  LanManagement_Rollback
 
 ***********************************************************************/
-#if defined(CUSTOM_ULA)
+#if defined(CUSTOM_ULA) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 #include "cosa_lanmanagement_dml.h"
 #include "cosa_drg_common.h"
 #include "safec_lib_common.h"
@@ -288,6 +288,12 @@ LanManagement_SetParamBoolValue
     UNREFERENCED_PARAMETER(hInsContext);
     PCOSA_DATAMODEL_LANMANAGEMENT  pMyObject = (PCOSA_DATAMODEL_LANMANAGEMENT)g_pCosaBEManager->hLanMngm;
     
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+    //Ignore if this feature is not applicable for the particular product
+    if ( FALSE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_LANULA,INPUT_SOURCE_TYPE_SYSCFG) )
+    return FALSE;
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
+
     if (strcmp(ParamName, "LanIpv6UlaEnable") == 0) {
         pMyObject->LanMngmCfg.LanIpv6UlaEnable = bValue;
         return TRUE;
@@ -312,6 +318,12 @@ LanManagement_SetParamStringValue
     UNREFERENCED_PARAMETER(hInsContext);
     PCOSA_DATAMODEL_LANMANAGEMENT  pMyObject = (PCOSA_DATAMODEL_LANMANAGEMENT)g_pCosaBEManager->hLanMngm;
     errno_t                        rc        = -1;
+
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+    //Ignore if this feature is not applicable for the particular product
+    if ( FALSE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_LANULA,INPUT_SOURCE_TYPE_SYSCFG) )
+    return FALSE;
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
 
     if (strcmp(ParamName, "LanIpv6Ula") == 0) {
         rc = STRCPY_S_NOCLOBBER(pMyObject->LanMngmCfg.LanIpv6Ula, sizeof(pMyObject->LanMngmCfg.LanIpv6Ula), pString);
@@ -408,7 +420,13 @@ LanManagement_Commit
     )
 {
     UNREFERENCED_PARAMETER(hInsContext);
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+    //Ignore if this feature is not applicable for the particular product
+    if ( FALSE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_LANULA,INPUT_SOURCE_TYPE_SYSCFG) )
+    return FALSE;
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
+
     PCOSA_DATAMODEL_LANMANAGEMENT  pMyObject = (PCOSA_DATAMODEL_LANMANAGEMENT)g_pCosaBEManager->hLanMngm;
     CosaDmlLanManagementSetCfg(NULL, &pMyObject->LanMngmCfg);
 #endif
@@ -446,7 +464,13 @@ LanManagement_Rollback
     )
 {
     UNREFERENCED_PARAMETER(hInsContext);
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+    //Ignore if this feature is not applicable for the particular product
+    if ( FALSE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_LANULA,INPUT_SOURCE_TYPE_SYSCFG) )
+    return TRUE;
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
+
     PCOSA_DATAMODEL_LANMANAGEMENT  pMyObject = (PCOSA_DATAMODEL_LANMANAGEMENT)g_pCosaBEManager->hLanMngm;
     CosaDmlLanManagementGetCfg(NULL, &pMyObject->LanMngmCfg);
 #endif

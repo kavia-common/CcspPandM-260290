@@ -155,7 +155,7 @@
 <?ifndef BCI?>
 
 
-<?ifdef CUSTOM_ULA?>
+<?ifdef CUSTOM_ULA | _RDKB_GLOBAL_PRODUCT_REQ_?>
     <object>
 
      <name>X_RDKCENTRAL-COM_DeviceControl</name>
@@ -11780,7 +11780,9 @@
             </parameter>
               </parameters>
             </object>
-<?ifdef _HUB4_PRODUCT_REQ_ & !BCI?>
+<?ifndef BCI?>
+
+<?ifdef _HUB4_PRODUCT_REQ_ | _RDKB_GLOBAL_PRODUCT_REQ_?>
             <object>
               <name>X_RDKCENTRAL-COM_RcvOption</name>
               <objectType>object</objectType>
@@ -11851,6 +11853,8 @@
               </parameter>
               </parameters>
             </object>
+<?endif?>
+
 <?endif?>
           </objects>
         </object>

@@ -872,7 +872,7 @@ LINKTYPE_MAP_T g_linktype_map[COSA_DML_LINK_TYPE_TOTAL] = {
         "PPP", 
         COSA_DML_LINK_TYPE_PPP
     },
-#if defined(FEATURE_RDKB_CONFIGURABLE_WAN_INTERFACE)
+#if defined(FEATURE_RDKB_CONFIGURABLE_WAN_INTERFACE) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 #if defined(WAN_MANAGER_UNIFICATION_ENABLED)
     {   "Device.X_RDK_Ethernet.VLANTermination.",
         "VlanLink",
@@ -1609,7 +1609,7 @@ _EXIT:
     return ret;
 }
 
-#if defined( _HUB4_PRODUCT_REQ_ ) || defined( _SR300_PRODUCT_REQ_ )
+#if defined( _HUB4_PRODUCT_REQ_ ) || defined( _SR300_PRODUCT_REQ_ ) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 
 #define NET_EXT_STATS_FILE "/proc/net/dev_extstats"
 #define NET_STATS_FILE "/proc/net/dev"

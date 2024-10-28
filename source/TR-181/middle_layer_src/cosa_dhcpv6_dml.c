@@ -3266,7 +3266,7 @@ ReceivedOption_GetParamStringValue
     return -1;
 }
 
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 /**********************************************************************
 
     caller:     owner of this object
