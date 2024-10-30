@@ -73,7 +73,7 @@
 #include <openssl/hmac.h>
 #include <syscfg/syscfg.h>
 #include "safec_lib_common.h"
-#if !defined(_PLATFORM_RASPBERRYPI_)
+#if defined(LIBRDKCONFIG_BUILD)
 #include "rdkconfig.h"
 #endif
 #define SIZE_OF_HASHPASSWORD  32
@@ -574,7 +574,7 @@ user_validatepwd
    {
 #if defined(_HUB4_PRODUCT_REQ_) || defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_) || defined(_PLATFORM_BANANAPI_R4_)
          user_hashandsavepwd(hContext,pEntry->Password,pEntry);
-#else
+#elif defined(LIBRDKCONFIG_BUILD)
 #if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
         if ( FALSE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_USE_CEDM_PASSWORD_FOR_GUI, INPUT_SOURCE_TYPE_SYSEVENT) ) 
         {
@@ -615,7 +615,7 @@ user_validatepwd
        ERR_CHK(safec_rc);
     }
    }
-#if defined(_COSA_FOR_BCI_)
+#if defined(_COSA_FOR_BCI_) && defined(LIBRDKCONFIG_BUILD)
    if(!strcmp(pEntry->Username,"cusadmin"))
    {
 
@@ -736,7 +736,7 @@ CosaDmlUserResetPassword
          {
             ERR_CHK(safec_rc);
          }
-#else
+#elif defined(LIBRDKCONFIG_BUILD)
         uint8_t *defpwdbuf=NULL;
         size_t defpwdsize;        
         if(rdkconfig_get(&defpwdbuf, &defpwdsize, "cosausers"))
@@ -757,7 +757,7 @@ CosaDmlUserResetPassword
         }
 #endif
    } 
-#if defined(_COSA_FOR_BCI_)
+#if defined(_COSA_FOR_BCI_) && defined(LIBRDKCONFIG_BUILD)
    else if(!strcmp(pEntry->Username,"cusadmin"))
    {
         uint8_t *defpwdbuf=NULL;
