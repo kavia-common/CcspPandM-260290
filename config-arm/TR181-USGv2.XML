@@ -15310,8 +15310,8 @@
             </parameter>
             <parameter>
               <name>PriorityRegeneration</name>
-              <type>string</type>
-              <syntax>string</syntax>
+              <type>unsignedInt[0:7]</type>
+              <syntax>uint32</syntax>
               <writable>true</writable>
             </parameter>
             <parameter>

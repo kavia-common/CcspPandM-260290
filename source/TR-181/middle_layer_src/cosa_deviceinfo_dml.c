@@ -1100,6 +1100,12 @@ DeviceInfo_GetParamStringValue
         return update_pValue(pValue, pulSize, "NONE");
     }
 
+    if (strcmp(ParamName, "X_RDKCENTRAL-COM_UI_ACCESS") == 0)
+    {
+        /* not implemented */
+        return -1;
+    }
+
     ReturnValue =
         DeviceInfo_GetParamStringValue_Custom
             (
@@ -20385,6 +20391,11 @@ xBlueTooth_GetParamBoolValue
                   if (!strncasecmp(buf, "true", 4))
                   {
                       *pBool = TRUE;
+                      return TRUE;
+                  }
+                  else
+                  {
+                      *pBool = FALSE;
                       return TRUE;
                   }
                }

@@ -3890,7 +3890,7 @@ VLAN_GetParamStringValue
            ERR_CHK(rc);
            return -1;
         }
-        return -1;
+        return 0;
     }
 
 
