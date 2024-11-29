@@ -93,6 +93,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "override" : {
         "CGA4332COM" : {
                      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.CloudUI.brandname" : "Xfinity" ,
@@ -211,6 +212,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -307,6 +309,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "true",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "true",
+      "Device.X_RDK_Features.LostandFound.Enable" : "false",
       "override" : {
         "SR213" : {
 		"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.XconfURL" : "https://secure.xconfds.coast.xcal.tv"
@@ -411,6 +414,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "true",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "true",
+      "Device.X_RDK_Features.LostandFound.Enable" : "false",
       "override" : {
         "SR300" : {
                 "Device.X_RDK_WebConfig.URL" : "https://cpe-config-sky-uk.wp.xdp.comcast.net/api/v1/device/{mac}/config",
@@ -531,6 +535,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "no_apply_system_default" : {
          "WNXL11BWL" : {
             "Device.Cellular.AccessPoint.X_RDK_DefaultAPNNumberOfEntries" : "1",
@@ -644,6 +649,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "no_apply_system_default" : {
          "WNXL11BWL" : {
             "Device.Cellular.AccessPoint.X_RDK_DefaultAPNNumberOfEntries" : "1",
@@ -758,6 +764,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "override" : {
       "CGM4140COM" : {
                 "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.CMVoiceImageSelect" : "pc15mgcp"
@@ -878,6 +885,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -971,6 +979,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -1064,6 +1073,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -1162,6 +1172,7 @@
       "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
+      "Device.X_RDK_Features.LostandFound.Enable" : "true",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
