@@ -174,6 +174,10 @@ CosaUsersInitialize
     #if defined(_HUB4_PRODUCT_REQ_) || defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_) || defined(_PLATFORM_BANANAPI_R4_)
         //No need to remove any hardcoded passwords
     #else
+    #if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+    if ( TRUE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_USE_CEDM_PASSWORD_FOR_GUI, INPUT_SOURCE_TYPE_SYSEVENT) ) 
+    #endif /** _RDKB_GLOBAL_PRODUCT_REQ_ */
+    {
         /* Remove hardcoded passwords*/
         char buff[128]={'\0'};
         syscfg_get( NULL, "user_password_1",buff, sizeof(buff));
@@ -197,6 +201,7 @@ CosaUsersInitialize
             syscfg_commit();
             memset(buff, 0, sizeof(buff));
         }
+    }
     #endif    
 
     /* We need call the initiation function of backend firstly */

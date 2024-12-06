@@ -3408,8 +3408,11 @@ void FillPartnerIDValues(cJSON *json , char *partnerID , PCOSA_DATAMODEL_RDKB_UI
 						// For Sky, we need to pull the default login from the /tmp/serial.txt file.
 						FILE *fp = NULL;
 						char DefaultPassword[25] = {0};
-
+#if defined (_SCER11BEL_PRODUCT_REQ_)
+						fp = popen("grep 'WIFI_PASSWORD' /tmp/serial.txt | cut -d '=' -f 2 | tr -d [:space:]", "r");
+#else
 						fp = popen("grep 'WIFIPASSWORD' /tmp/serial.txt | cut -d '=' -f 2 | tr -d [:space:]", "r");
+#endif /** _SCER11BEL_PRODUCT_REQ_ */
 						if (fp == NULL)
 						{
 							CcspTraceWarning(("%s - ERROR Grabbing the default password\n",__FUNCTION__));

@@ -279,4 +279,9 @@
 #define  DMSB_TR181_PSM_DeviceInfo_ProductClass     "ProductClass"
 #define  DMSB_TR181_PSM_DeviceInfo_ManufacturerOUI  "ManufacturerOUI"
 
+/**********************************************************************
+                        Global Product Specific DB/Event Info
+**********************************************************************/
+#define  DMSB_GLOBAL_PRODUCT_FEATURE_USE_CEDM_PASSWORD_FOR_GUI         "UseCEDMPasswordForGUI"
+
 #endif
