@@ -2228,7 +2228,7 @@ CosaDmlDcSetFactoryReset
                         pdbFile = fopen(FACTORY_RESET_COUNT_FILE, "r");
                         /* CID 79131 - Ignoring number of bytes read : fix */
                         if(pdbFile != NULL){
-                            if ( fread(buf, sizeof(buf), 1, pdbFile) == 0 || feof(pdbFile) ) {
+                            if ( fread(buf, 1, sizeof(buf), pdbFile) == 0 ) {
                                 CcspTraceError(("[%s]: Failed to read\n", __FUNCTION__));
                             } else {
                                 dbValue = atoi(buf);
@@ -2250,7 +2250,7 @@ CosaDmlDcSetFactoryReset
                         pdbFile = fopen(ROUTER_RESET_COUNT_FILE, "r");
                         /* CID 79131 */
                         if(pdbFile != NULL){
-                            if ( fread(buf, sizeof(buf), 1, pdbFile) == 0 || feof(pdbFile) ) {
+                            if ( fread(buf, 1, sizeof(buf), pdbFile) == 0 ) {
                                 CcspTraceError(("[%s]: Failed to read\n", __FUNCTION__));
                             } else {
                                 dbValue = atoi(buf);
