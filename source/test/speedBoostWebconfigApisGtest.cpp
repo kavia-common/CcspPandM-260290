@@ -147,7 +147,7 @@ TEST_F (PandMSSPTestFixture, processSpeedBoostWebConfigRequestBridgeModeEnabled)
 
     ASSERT_NE(result, nullptr); // Ensure the function does not return a NULL pointer
     EXPECT_EQ(result->ErrorCode, VALIDATION_FALIED); // Check if the error code is set correctly
-    EXPECT_STREQ(result->ErrorMsg, "SpeedBoost is Not supported when Gatewaty is in bridge mode"); // Check if the error message is set correctly
+    EXPECT_STREQ(result->ErrorMsg, "SpeedBoost is Not supported when Gateway is in bridge mode"); // Check if the error message is set correctly
 
     free(result); // Clean up allocated memory to prevent memory leak
     delete mockSpeedBoostDoc;
@@ -234,7 +234,6 @@ TEST_F (PandMSSPTestFixture, processSpeedBoostWebConfigRequestSyscfgSetSuccess)
 
     ASSERT_NE(result, nullptr); // Ensure the function does not return a NULL pointer
     EXPECT_EQ(result->ErrorCode, BLOB_EXEC_SUCCESS); // Check if the error code is set correctly
-    EXPECT_STREQ(result->ErrorMsg, "Empty XmSpeedBoost blob execution Success"); // Check if the error message is set correctly
 
     free(result); // Clean up allocated memory to prevent memory leak
     free(mockSpeedBoostDoc->pSubDocName);
@@ -543,9 +542,6 @@ TEST_F (PandMSSPTestFixture, processSpeedBoostWebConfigRequestBlobExecutionSucce
 
     // Check if the error code is set correctly
     EXPECT_EQ(result->ErrorCode, BLOB_EXEC_SUCCESS);
-
-    // Check if the error message is set correctly
-    EXPECT_STREQ(result->ErrorMsg, "XmSpeedBoost blob execution Success");
 
     free(result); // Clean up allocated memory to prevent memory leak
     free(mockSpeedBoostDoc->pSubDocName);

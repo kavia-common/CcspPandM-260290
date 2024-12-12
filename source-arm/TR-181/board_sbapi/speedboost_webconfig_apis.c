@@ -166,7 +166,7 @@ pErr processSpeedBoostWebConfigRequest(void *pVoidData)
     {
         CcspTraceWarning(("%s:%d bridge mode enabled \n",__FUNCTION__,__LINE__));
         execRetVal->ErrorCode = VALIDATION_FALIED;
-        strncpy(execRetVal->ErrorMsg,"SpeedBoost is Not supported when Gatewaty is in bridge mode",sizeof(execRetVal->ErrorMsg)-1);
+        strncpy(execRetVal->ErrorMsg,"SpeedBoost is Not supported when Gateway is in bridge mode",sizeof(execRetVal->ErrorMsg)-1);
         return execRetVal;
     }
 
