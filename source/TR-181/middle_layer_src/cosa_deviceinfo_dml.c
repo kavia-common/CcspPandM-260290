@@ -22917,7 +22917,7 @@ NonRootSupport_GetParamStringValue
 )
 {
   UNREFERENCED_PARAMETER(hInsContext);
-  #define APPARMOR_BLOCKLIST_FILE "/nvram/Apparmor_blocklist"
+  #define APPARMOR_BLOCKLIST_FILE "/opt/secure/Apparmor_blocklist"
   #define APPARMOR_PROFILE_DIR "/etc/apparmor.d"
   #define SIZE_LEN 32
   char *buf = NULL;
@@ -23067,8 +23067,8 @@ NonRootSupport_SetParamStringValue
  )
 {
   UNREFERENCED_PARAMETER(hInsContext);
-  #define APPARMOR_BLOCKLIST_FILE "/nvram/Apparmor_blocklist"
-  #define TMP_FILE "/nvram/Apparmor_blocklist_bck.txt"
+  #define APPARMOR_BLOCKLIST_FILE "/opt/secure/Apparmor_blocklist"
+  #define TMP_FILE "/opt/secure/Apparmor_blocklist_bck.txt"
   #define SIZE 128
   #define MAX_SIZE 1024
   FILE *fptr = NULL;
