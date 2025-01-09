@@ -73,6 +73,10 @@
 #include "dml_tr181_custom_cfg.h"
 #include "secure_wrapper.h"
 
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
+
 #if defined (_CBR_PRODUCT_REQ_) || defined (_BWG_PRODUCT_REQ_) || defined (_CBR2_PRODUCT_REQ_)
 #include "cosa_drg_common.h"
 #endif
@@ -3087,15 +3091,31 @@ Route6_Add(const char *prefix, const char *gw, const char *dev, int metric)
 
     if (gw && *gw) {
         if (metric != 0)
+#ifdef CORE_NET_LIB
+            ret = route_add_va_arg("-6 %s dev %s via %s metric %d", prefix, dev, gw, metric);
+#else
             ret = v_secure_system("ip -6 route add %s dev %s via %s metric %d", prefix, dev, gw, metric);
+#endif /* CORE_NET_LIB */
         else
+#ifdef CORE_NET_LIB
+            ret = route_add_va_arg("-6 %s dev %s via %s", prefix, dev, gw);
+#else
             ret = v_secure_system("ip -6 route add %s dev %s via %s", prefix, dev, gw);
+#endif /* CORE_NET_LIB */
     }
     else {
         if (metric != 0)
+#ifdef CORE_NET_LIB
+            ret = route_add_va_arg("-6 %s dev %s metric %d", prefix, dev, metric);
+#else
             ret = v_secure_system("ip -6 route  add %s dev %s metric %d", prefix, dev, metric);
+#endif /* CORE_NET_LIB */
         else
+#ifdef CORE_NET_LIB
+            ret = route_add_va_arg("-6 %s dev %s", prefix, dev);
+#else
             ret = v_secure_system("ip -6 route add %s dev %s", prefix, dev);
+#endif /* CORE_NET_LIB */
     }
 
     if (ret != 0)
@@ -3119,15 +3139,31 @@ Route6_Del(const char *prefix, const char *gw, const char *dev)
 
     if (dev && *dev) {
         if (gw && *gw)
+#ifdef CORE_NET_LIB
+            ret = route_delete_va_arg("-6 %s dev %s via %s", prefix, dev, gw);
+#else
             ret = v_secure_system("ip -6 route del %s dev %s via %s", prefix, dev, gw);
+#endif /* CORE_NET_LIB */
         else
+#ifdef CORE_NET_LIB
+            ret = route_delete_va_arg("-6 %s dev %s", prefix, dev);
+#else
             ret = v_secure_system("ip -6 route del %s dev %s", prefix, dev);
+#endif /* CORE_NET_LIB */
     }
     else {
         if (gw && *gw)
+#ifdef CORE_NET_LIB
+            ret = route_delete_va_arg("-6 %s via %s", prefix, gw);
+#else
             ret = v_secure_system("ip -6 route del %s via %s", prefix, gw);
+#endif /* CORE_NET_LIB */
         else
+#ifdef CORE_NET_LIB
+            ret = route_delete_va_arg("-6 %s ", prefix);
+#else
             ret = v_secure_system("ip -6 route del %s ", prefix);
+#endif /* CORE_NET_LIB */
     }
 
     if (ret != 0)
@@ -3747,9 +3783,17 @@ AddRouteEntryToKernel(void *arg)
     for (index = 0; index < Config_Num; index++) {
         if (Router_Alias[index].Enabled) { // add route entry to kernel when initialize
 #if defined (_COSA_BCM_MIPS_) || defined(_ENABLE_DSL_SUPPORT_)
+#ifdef CORE_NET_LIB
+                    ret = route_add_va_arg("%s/%d via %s ", sroute[index].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[index].netmask)), sroute[index].gateway);
+#else
                     ret = v_secure_system("ip route add %s/%d via %s ", sroute[index].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[index].netmask)), sroute[index].gateway);
+#endif /* CORE_NET_LIB */
+#else
+#ifdef CORE_NET_LIB
+                    ret = route_add_va_arg("%s/%d via %s table erouter metric %d", sroute[index].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[index].netmask)), sroute[index].gateway, sroute[index].metric);
 #else
                     ret = v_secure_system("ip route add %s/%d via %s table erouter metric %d", sroute[index].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[index].netmask)), sroute[index].gateway, sroute[index].metric);
+#endif /* CORE_NET_LIB */
 #endif
             if (ret != 0)
             {
@@ -4158,13 +4202,21 @@ CosaDmlRoutingAddV4Entry
          /* add new route entry */
     if(AnscSizeOfString(pEntry->Interface))
     {
+#ifdef CORE_NET_LIB
+        if((err = route_add_va_arg("%d.%d.%d.%d/%d via %s %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), "dev", pEntry->Interface)) != 0) {
+#else
         if((err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), "dev", pEntry->Interface)) != 0) {
+#endif /* CORE_NET_LIB */	    
             returnStatus = ANSC_STATUS_FAILURE;
         }
     }
     else
     {
+#ifdef CORE_NET_LIB
+        if((err = route_add_va_arg("%d.%d.%d.%d/%d via %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)))) != 0) {
+#else
         if((err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)))) != 0) {
+#endif /* CORE_NET_LIB */    
             returnStatus = ANSC_STATUS_FAILURE;
         }
     }
@@ -4176,13 +4228,21 @@ CosaDmlRoutingAddV4Entry
 
     if(AnscSizeOfString(pEntry->Interface))
     {
+#ifdef CORE_NET_LIB
+        if((err = route_add_va_arg("%d.%d.%d.%d/%d via %s table erouter metric %d %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric, "dev", pEntry->Interface)) != 0) {
+#else
         if((err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s table erouter metric %d %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric, "dev", pEntry->Interface)) != 0) {
+#endif /* CORE_NET_LIB */	    
             returnStatus = ANSC_STATUS_FAILURE;
         }
     }
     else
     {
+#ifdef CORE_NET_LIB
+        if((err = route_add_va_arg("%d.%d.%d.%d/%d via %s table erouter metric %d ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric)) != 0) {	    
+#else
         if((err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s table erouter metric %d ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric)) != 0) {
+#endif /* CORE_NET_LIB */
             returnStatus = ANSC_STATUS_FAILURE;
         }
     }
@@ -4299,22 +4359,38 @@ CosaDmlRoutingDelV4Entry
 #if defined (_COSA_BCM_MIPS_) || defined(_ENABLE_DSL_SUPPORT_)
         if(AnscSizeOfString(sroute[uindex].dest_intf))
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, "dev", sroute[uindex].dest_intf);
+#else
             err = v_secure_system("ip route del %s/%d via %s %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, "dev", sroute[uindex].dest_intf);
+#endif /* CORE_NET_LIB */
         }
         else 
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway);
+#else
             err = v_secure_system("ip route del %s/%d via %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway);
+#endif /* CORE_NET_LIB */
         }
         break;
 #else
         int metric = 0;
         if(AnscSizeOfString(sroute[uindex].dest_intf))
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s table erouter metric %d %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric, "dev", sroute[uindex].dest_intf);
+#else
             err = v_secure_system("ip route del %s/%d via %s table erouter metric %d %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric, "dev", sroute[uindex].dest_intf);
+#endif /* CORE_NET_LIB */
         }
         else
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s table erouter metric %d ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric);
+#else
             err = v_secure_system("ip route del %s/%d via %s table erouter metric %d ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric);
+#endif /* CORE_NET_LIB */
         }
         break;
 #endif
@@ -4448,21 +4524,37 @@ CosaDmlRoutingSetV4Entry
 #if defined (_COSA_BCM_MIPS_) || defined(_ENABLE_DSL_SUPPORT_)
         if(AnscSizeOfString(sroute[uindex].dest_intf))
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, "dev", sroute[uindex].dest_intf);
+#else
             err = v_secure_system("ip route del %s/%d via %s %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, "dev", sroute[uindex].dest_intf);
+#endif /* CORE_NET_LIB */
         }
         else
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway);
+#else
             err = v_secure_system("ip route del %s/%d via %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway);
+#endif /* CORE_NET_LIB */
         }
         break;
 #else
         if(AnscSizeOfString(sroute[uindex].dest_intf))
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s table erouter metric %d %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric, "dev", sroute[uindex].dest_intf);
+#else
             err = v_secure_system("ip route del %s/%d via %s table erouter metric %d %s %s ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric, "dev", sroute[uindex].dest_intf);
+#endif /* CORE_NET_LIB */
         }
         else
         {
+#ifdef CORE_NET_LIB
+            err = route_delete_va_arg("%s/%d via %s table erouter metric %d ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric);
+#else
             err = v_secure_system("ip route del %s/%d via %s table erouter metric %d ", sroute[uindex].dest_lan_ip, Count_NetmaskBitNum(inet_addr(sroute[uindex].netmask)), sroute[uindex].gateway, metric);
+#endif /* CORE_NET_LIB */
         }
         break;
 #endif
@@ -4509,22 +4601,38 @@ CosaDmlRoutingSetV4Entry
 #if defined (_COSA_BCM_MIPS_) || defined(_ENABLE_DSL_SUPPORT_)
         if(AnscSizeOfString(pEntry->Interface))
         {
+#ifdef CORE_NET_LIB
+            err = route_add_va_arg("%d.%d.%d.%d/%d via %s %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), "dev", pEntry->Interface);
+#else
             err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), "dev", pEntry->Interface);
+#endif /* CORE_NET_LIB */
         }
         else
         {
+#ifdef CORE_NET_LIB
+            err = route_add_va_arg("%d.%d.%d.%d/%d via %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)));
+#else
             err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)));
+#endif /* CORE_NET_LIB */
         }
         break;
 #else
         metric = (pEntry->ForwardingMetric)?pEntry->ForwardingMetric+1:pEntry->ForwardingMetric;
         if(AnscSizeOfString(pEntry->Interface))
         {
+#ifdef CORE_NET_LIB
+            err = route_add_va_arg("%d.%d.%d.%d/%d via %s table erouter metric %d %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric, "dev", pEntry->Interface);
+#else
             err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s table erouter metric %d %s %s ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric, "dev", pEntry->Interface);
+#endif /* CORE_NET_LIB */
         }
         else
         {
+#ifdef CORE_NET_LIB
+            err = route_add_va_arg("%d.%d.%d.%d/%d via %s table erouter metric %d ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric);
+#else
             err = v_secure_system("ip route add %d.%d.%d.%d/%d via %s table erouter metric %d ", pEntry->DestIPAddress.Dot[0], pEntry->DestIPAddress.Dot[1], pEntry->DestIPAddress.Dot[2], pEntry->DestIPAddress.Dot[3], Count_NetmaskBitNum(pEntry->DestSubnetMask.Value), inet_ntoa(*(struct in_addr *)&(pEntry->GatewayIPAddress.Value)), metric);
+#endif /* CORE_NET_LIB */
         }
         break;
 #endif

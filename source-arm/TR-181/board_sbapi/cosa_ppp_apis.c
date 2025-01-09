@@ -71,6 +71,10 @@
 #include "plugin_main_apis.h"
 #include "safec_lib_common.h"
 
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
+
 #if ( defined _COSA_SIM_ )
 
 COSA_DML_PPP_IF_FULL                g_PPPIf[MAXINSTANCE] =
@@ -496,12 +500,19 @@ static int ml_cfg_2_be_struct(UtopiaContext * p_ctx, PCOSA_DML_PPP_IF_CFG p_in, 
                 {
                     CcspTraceWarning(("OK,  bridge service was stopped\n"));
                 }
-
+#ifdef CORE_NET_LIB
+                interface_up(INTERFACE);
+#else
                 system("ip link set " INTERFACE " up");
+#endif /* CORE_NET_LIB */
 
                 commonSyseventSet("lan-start", "");
                 /*how strange, lan-start won't ifup lan0!!!*/
+#ifdef CORE_NET_LIB
+                interface_up("lan0");
+#else
                 system("ip link set lan0 up");
+#endif /* CORE_NET_LIB */
             }
         }
     }

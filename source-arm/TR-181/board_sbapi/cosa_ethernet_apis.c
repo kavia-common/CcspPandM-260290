@@ -117,6 +117,10 @@
   #include "linux/if.h"
 #endif
 
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
+
 static int saveID(char* ifName, char* pAlias, ULONG ulInstanceNumber);
 static int loadID(char* ifName, char* pAlias, ULONG* ulInstanceNumber);
 //static int saveLinkID(char* ifName, char* pAlias, ULONG ulInstanceNumber);
@@ -827,7 +831,11 @@ CosaDmlEthVlanTerminationAddEntry
         if (pEntry->Cfg.EthLinkName[0] && pEntry->Cfg.VLANID)
         {
             char cmd[256];
+#ifdef CORE_NET_LIB
+            vlan_create(pEntry->Cfg.EthLinkName, pEntry->Cfg.VLANID);
+#else
             v_secure_system("vconfig add %s %lu", pEntry->Cfg.EthLinkName, pEntry->Cfg.VLANID);
+#endif /* CORE_NET_LIB */
 
             if (pEntry->Cfg.bEnabled)
             {
@@ -875,7 +883,13 @@ CosaDmlEthVlanTerminationDelEntry
         {
             if (g_EthernetVlanTermination[i].Cfg.EthLinkName[0] && g_EthernetVlanTermination[i].Cfg.VLANID)
             {
+#ifdef CORE_NET_LIB
+                char buf[IP_ARG_SIZE];
+                snprintf(buf, sizeof(buf), "%s.%lu",g_EthernetVlanTermination[i].Cfg.EthLinkName, g_EthernetVlanTermination[i].Cfg.VLANID);
+                vlan_delete(buf);
+#else
                 v_secure_system("vconfig rem %s.%lu", g_EthernetVlanTermination[i].Cfg.EthLinkName, g_EthernetVlanTermination[i].Cfg.VLANID);
+#endif /* CORE_NET_LIB */
             }
 
             for ( j = i; j < g_EthernetVlanTerminationNum; j++ )
@@ -1006,18 +1020,35 @@ CosaDmlEthVlanTerminationSetCfg
     {
         char ifName[256];
         errno_t rc = -1;
+#ifdef CORE_NET_LIB
+        char buf[IP_ARG_SIZE];
+#endif /* CORE_NET_LIB */
         if (strcmp(pEntry->Cfg.EthLinkName, pCfg->EthLinkName) || pEntry->Cfg.VLANID != pCfg->VLANID)
         {
             if (pEntry->Cfg.EthLinkName[0] && pEntry->Cfg.VLANID)
             {
+#ifdef CORE_NET_LIB
+                snprintf(buf, sizeof(buf), "%s.%lu", pEntry->Cfg.EthLinkName, pEntry->Cfg.VLANID);
+                vlan_delete(buf);
+#else
                 v_secure_system("vconfig rem %s.%lu", pEntry->Cfg.EthLinkName, pEntry->Cfg.VLANID);
+#endif /* CORE_NET_LIB */
             }
             if (pCfg->EthLinkName[0] && pCfg->VLANID)
             {
+#ifdef CORE_NET_LIB
+                vlan_create(pCfg->EthLinkName, pCfg->VLANID);
+#else
                 v_secure_system("vconfig add %s %lu", pCfg->EthLinkName, pCfg->VLANID);
+#endif /* CORE_NET_LIB */
                 if (pCfg->bEnabled)
                 {
+#ifdef CORE_NET_LIB
+                    snprintf(buf, sizeof(buf), "%s.%lu", pCfg->EthLinkName, pCfg->VLANID);
+                    interface_up(buf);
+#else
                     v_secure_system("ip link set %s.%lu up", pCfg->EthLinkName, pCfg->VLANID);
+#endif /* CORE_NET_LIB */
                 }
             }
             pEntry->DynamicInfo.LastChange = AnscGetTickInSeconds();
@@ -1025,7 +1056,12 @@ CosaDmlEthVlanTerminationSetCfg
         }
         else if (!pEntry->Cfg.bEnabled && pCfg->bEnabled)
         {
+#ifdef CORE_NET_LIB
+            snprintf(buf, sizeof(buf), "%s.%lu", pCfg->EthLinkName, pCfg->VLANID);
+            interface_up(buf);
+#else
             v_secure_system("ip link set %s.%lu up", pCfg->EthLinkName, pCfg->VLANID);
+#endif /* CORE_NET_LIB */
 
             pEntry->DynamicInfo.LastChange = AnscGetTickInSeconds();
 
@@ -1039,7 +1075,13 @@ CosaDmlEthVlanTerminationSetCfg
         }
         else if (pEntry->Cfg.bEnabled && !pCfg->bEnabled)
         {
+#ifdef CORE_NET_LIB
+
+            snprintf(buf, sizeof(buf), "%s.%lu", pCfg->EthLinkName, pCfg->VLANID);
+            interface_down(buf);
+#else
             v_secure_system("ip link set %s.%lu down", pCfg->EthLinkName, pCfg->VLANID);
+#endif /* CORE_NET_LIB */
 
             pEntry->DynamicInfo.LastChange = AnscGetTickInSeconds();
         }

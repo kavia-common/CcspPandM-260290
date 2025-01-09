@@ -141,3 +141,7 @@ libCcspPandM_middle_layer_src_la_SOURCES += \
 endif
 
 libCcspPandM_middle_layer_src_la_LDFLAGS = -lccsp_common -lmsgpackc -lwebconfig_framework -lhal_platform
+
+if CORE_NET_LIB_FEATURE_SUPPORT
+libCcspPandM_middle_layer_src_la_LDFLAGS += -lnet
+endif

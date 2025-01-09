@@ -80,6 +80,10 @@
 #include <sys/stat.h>
 #include <sys/file.h>
 
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
+
 extern void* g_pDslhDmlAgent;
 extern ANSC_HANDLE bus_handle;
 extern char g_Subsystem[32];
@@ -8843,7 +8847,12 @@ void enable_IPv6(char* if_name)
     	if(tbuff[strlen(tbuff)-1] == '0')
     	{
             v_secure_system("sysctl -w net.ipv6.conf.%s.autoconf=1",if_name);
+#ifdef CORE_NET_LIB
+            interface_down(if_name);
+            interface_up(if_name);
+#else
             v_secure_system("ifconfig %s down;ifconfig %s up",if_name,if_name);
+#endif /* CORE_NET_LIB */
     	}
         rc = sprintf_s(cmd, sizeof(cmd), "%s_ipaddr_v6",if_name);
         if(rc < EOK)
@@ -8851,11 +8860,23 @@ void enable_IPv6(char* if_name)
             ERR_CHK(rc);
         }
     	commonSyseventGet(cmd, ipv6_addr, sizeof(ipv6_addr));
+#ifdef CORE_NET_LIB
+    	route_add_va_arg("-6 %s dev %s", ipv6_addr, if_name);
+#else
     	v_secure_system("ip -6 route add %s dev %s", ipv6_addr, if_name);
+#endif /* CORE_NET_LIB */
     	#ifdef _COSA_INTEL_XB3_ARM_
+#ifdef CORE_NET_LIB
+        route_add_va_arg("-6 %s dev %s table erouter", ipv6_addr, if_name);
+#else
         v_secure_system("ip -6 route add %s dev %s table erouter", ipv6_addr, if_name);
+#endif /* CORE_NET_LIB */
     	#endif
+#ifdef CORE_NET_LIB
+    	rule_add_va_arg("-6 iif %s lookup erouter",if_name);
+#else
     	v_secure_system("ip -6 rule add iif %s lookup erouter",if_name);
+#endif /* CORE_NET_LIB */
 
         #ifdef RDKB_EXTENDER_ENABLED
             if ( DEVICE_MODE_ROUTER == Get_Device_Mode() && access(ULA_ROUTE_SET, R_OK) == 0 )
@@ -9291,31 +9312,55 @@ static void *InterfaceEventHandler_thrd(void *data)
 void AssignIpv6Addr(char* ifname , char* ipv6Addr)
 {      
     CcspTraceInfo(("%s : interface name=%s , ipv6 address=%s\n", __FUNCTION__, ifname,ipv6Addr));
+#ifdef CORE_NET_LIB
+    addr_add_va_arg("-6 %s dev %s", ipv6Addr,ifname);
+#else
     v_secure_system("ip -6 addr add %s dev %s", ipv6Addr,ifname);
+#endif /* CORE_NET_LIB */
 }
 
 void DelIpv6Addr(char* ifname , char* ipv6Addr)
 {
     CcspTraceInfo(("%s : interface name=%s , ipv6 address=%s\n", __FUNCTION__, ifname,ipv6Addr));
+#ifdef CORE_NET_LIB
+    addr_delete_va_arg("-6 %s dev %s", ipv6Addr,ifname);
+#else
     v_secure_system("ip -6 addr del %s dev %s", ipv6Addr,ifname);
+#endif /* CORE_NET_LIB */
 }
 
 void SetV6Route(char* ifname , char* route_addr,int metric_val)
 {
     CcspTraceInfo(("%s : interface name=%s ,route_addr=%s, metric_val=%d\n", __FUNCTION__, ifname,route_addr,metric_val));
     if ( 0 == metric_val )
+#ifdef CORE_NET_LIB
+        route_add_va_arg("-6 default via %s dev %s ", route_addr,ifname);
+#else
         v_secure_system("ip -6 route add default via %s dev %s ", route_addr,ifname);
+#endif /* CORE_NET_LIB */
     else
+#ifdef CORE_NET_LIB
+        route_add_va_arg("-6 default via %s dev %s metric %d", route_addr,ifname,metric_val);
+#else
         v_secure_system("ip -6 route add default via %s dev %s metric %d", route_addr,ifname,metric_val);
+#endif /* CORE_NET_LIB */
 
 }
 void UnSetV6Route(char* ifname , char* route_addr,int metric_val)
 {
     CcspTraceInfo(("%s : interface name=%s ,route_addr=%s, metric_val=%d\n", __FUNCTION__, ifname,route_addr,metric_val));
     if ( 0 == metric_val )
+#ifdef CORE_NET_LIB
+        route_delete_va_arg("-6 default via %s dev %s", route_addr,ifname);
+#else
         v_secure_system("ip -6 route del default via %s dev %s", route_addr,ifname);
+#endif /* CORE_NET_LIB */
     else
+#ifdef CORE_NET_LIB
+        route_delete_va_arg("-6 default via %s dev %s metric %d", route_addr,ifname,metric_val);
+#else
         v_secure_system("ip -6 route del default via %s dev %s metric %d", route_addr,ifname,metric_val);
+#endif /* CORE_NET_LIB */
 
 }
 
@@ -9323,18 +9368,34 @@ void SetV6RouteTable(char* ifname , char* route_addr,int metric_val,int table_nu
 {
     CcspTraceInfo(("%s: interface name=%s ,route_addr=%s,metric_val=%d, table_num=%d\n", __FUNCTION__, ifname,route_addr,metric_val,table_num));
     if ( 0 == metric_val )
+#ifdef CORE_NET_LIB
+        route_add_va_arg("-6 default via %s dev %s table %d", route_addr,ifname,table_num);
+#else
         v_secure_system("ip -6 route add default via %s dev %s table %d", route_addr,ifname,table_num);
+#endif /* CORE_NET_LIB */
     else
+#ifdef CORE_NET_LIB
+        route_add_va_arg("-6 default via %s dev %s metric %d table %d", route_addr,ifname,metric_val,table_num);
+#else
         v_secure_system("ip -6 route add default via %s dev %s metric %d table %d", route_addr,ifname,metric_val,table_num);
+#endif /* CORE_NET_LIB */
 
 }
 void UnSetV6RouteFromTable(char* ifname , char* route_addr,int metric_val, int table_num)
 {
     CcspTraceInfo(("%s: interface name=%s ,route_addr=%s,metric_val=%d, table_num=%d\n", __FUNCTION__, ifname,route_addr,metric_val,table_num));
     if ( 0 == metric_val )
+#ifdef CORE_NET_LIB
+        route_delete_va_arg("-6 default via %s dev %s table %d", route_addr,ifname,table_num);
+#else
         v_secure_system("ip -6 route del default via %s dev %s table %d", route_addr,ifname,table_num);
+#endif /* CORE_NET_LIB */
     else
+#ifdef CORE_NET_LIB
+        route_delete_va_arg("-6 default via %s dev %s metric %d table %d", route_addr,ifname,metric_val,table_num);
+#else
         v_secure_system("ip -6 route del default via %s dev %s metric %d table %d", route_addr,ifname,metric_val,table_num);
+#endif /* CORE_NET_LIB */
 }
 
 #endif
@@ -9382,7 +9443,11 @@ void addRemoteWanIpv6Route()
                     commonSyseventGet(MESH_WAN_WAN_IPV6ADDR, ipv6_address, sizeof(ipv6_address));
                     if( '\0' != ipv6_address[0] ) 
                     {
+#ifdef CORE_NET_LIB
+                        route_delete("-6 default");
+#else
                         v_secure_system("ip -6 route del default");
+#endif /* CORE_NET_LIB */
                         SetV6Route(mesh_wan_ifname,strtok(ipv6_address,"/"),1025);
                         commonSyseventSet("remotewan_routeset", "true");
                     }
@@ -10462,9 +10527,17 @@ dhcpv6c_dbg_thrd(void * in)
 #if !defined(_COSA_INTEL_XB3_ARM_)
                         // not the best place to add route, just to make it work
                         // delegated prefix need to route to LAN interface
+#ifdef CORE_NET_LIB
+                        route_add_va_arg("-6 %s dev %s", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#else
                         v_secure_system("ip -6 route add %s dev %s", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#endif /* CORE_NET_LIB */
 			#ifdef _COSA_INTEL_XB3_ARM_
+#ifdef CORE_NET_LIB
+                        route_add_va_arg("-6 %s dev %s table erouter", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#else
                         v_secure_system("ip -6 route add %s dev %s table erouter", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#endif /* CORE_NET_LIB */
 			#endif
                         /* we need save this for zebra to send RA 
                            ipv6_prefix           // xx:xx::/yy
@@ -10743,8 +10816,13 @@ dhcpv6c_dbg_thrd(void * in)
                                 if( TRUE == IsThisCurrentPartnerID("sky-") )
                                 {
                                     CcspTraceInfo(("%s Going to set [%s] address on brlan0 interface \n", __FUNCTION__, globalIP));
+#ifdef CORE_NET_LIB
+                                    addr_add_va_arg("-6 %s/64 dev %s valid_lft %d preferred_lft %d",
+                                                    globalIP, COSA_DML_DHCPV6_SERVER_IFNAME, hub4_valid_lft, hub4_preferred_lft);
+#else
                                     v_secure_system("ip -6 addr add %s/64 dev %s valid_lft %d preferred_lft %d",
                                                     globalIP, COSA_DML_DHCPV6_SERVER_IFNAME, hub4_valid_lft, hub4_preferred_lft);
+#endif /* CORE_NET_LIB */
                                 }
 
                                 commonSyseventSet("lan_ipaddr_v6", globalIP);
@@ -10754,8 +10832,13 @@ dhcpv6c_dbg_thrd(void * in)
 #elif defined(_HUB4_PRODUCT_REQ_)
                             else {
                                 CcspTraceInfo(("%s Going to set [%s] address on brlan0 interface \n", __FUNCTION__, globalIP));
+#ifdef CORE_NET_LIB
+                                addr_add_va_arg("-6 %s/64 dev %s valid_lft %d preferred_lft %d",
+                                                globalIP, COSA_DML_DHCPV6_SERVER_IFNAME, hub4_valid_lft, hub4_preferred_lft);
+#else
                                 v_secure_system("ip -6 addr add %s/64 dev %s valid_lft %d preferred_lft %d",
                                                 globalIP, COSA_DML_DHCPV6_SERVER_IFNAME, hub4_valid_lft, hub4_preferred_lft);
+#endif /* CORE_NET_LIB */
                                 commonSyseventSet("lan_ipaddr_v6", globalIP);
                                 // send an event to wanmanager that Global-prefix is set
                                 commonSyseventSet("lan_prefix_set", globalIP);
@@ -10796,7 +10879,11 @@ dhcpv6c_dbg_thrd(void * in)
                     commonSyseventGet(SYSEVENT_FIELD_IPV6_ULA_ADDRESS,
                                  ula_address, sizeof(ula_address));
                     if(ula_address[0] != '\0') {
+#ifdef CORE_NET_LIB
+                        addr_add_va_arg("-6 %s/64 dev %s", ula_address, COSA_DML_DHCPV6_SERVER_IFNAME);
+#else
                         v_secure_system("ip -6 addr add %s/64 dev %s", ula_address, COSA_DML_DHCPV6_SERVER_IFNAME);
+#endif /* CORE_NET_LIB */
                     }
                     ret = dhcpv6_assign_global_ip(v6pref, COSA_DML_DHCPV6_SERVER_IFNAME, globalIP);
                     if(ret != 0) {
@@ -10805,7 +10892,11 @@ dhcpv6c_dbg_thrd(void * in)
                     else
                     {
                         CcspTraceInfo(("%s Going to set [%s] address on brlan0 interface \n", __FUNCTION__, globalIP));
+#ifdef CORE_NET_LIB
+                        addr_add_va_arg("-6 %s/64 dev %s valid_lft %s preferred_lft %s", globalIP, COSA_DML_DHCPV6_SERVER_IFNAME, hub4_valid_lft, hub4_preferred_lft);
+#else
                         v_secure_system("ip -6 addr add %s/64 dev %s valid_lft %s preferred_lft %s", globalIP, COSA_DML_DHCPV6_SERVER_IFNAME, hub4_valid_lft, hub4_preferred_lft);
+#endif /* CORE_NET_LIB */
                         commonSyseventSet("lan_ipaddr_v6", globalIP);
                         // send an event to Sky-pro app manager that Global-prefix is set
                         commonSyseventSet("lan_prefix_set", globalIP);
@@ -10815,9 +10906,17 @@ dhcpv6c_dbg_thrd(void * in)
 #endif // FEATURE_RDKB_WAN_MANAGER
                         // not the best place to add route, just to make it work
                         // delegated prefix need to route to LAN interface
+#ifdef CORE_NET_LIB
+                        route_add_va_arg("-6 %s dev %s", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#else
                         v_secure_system("ip -6 route add %s dev %s", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#endif /* CORE_NET_LIB */
 			#ifdef _COSA_INTEL_XB3_ARM_
+#ifdef CORE_NET_LIB
+                        route_add_va_arg("-6 %s dev %s table erouter", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#else
                         v_secure_system("ip -6 route add %s dev %s table erouter", v6pref, COSA_DML_DHCPV6_SERVER_IFNAME);
+#endif /* CORE_NET_LIB */
 			#endif
                         /* we need save this for zebra to send RA
                            ipv6_prefix           // xx:xx::/yy
