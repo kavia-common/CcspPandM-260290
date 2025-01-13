@@ -2435,6 +2435,7 @@ CosaDmlDcSetFactoryReset
 	           }
 	           if(strlen(partnerId) > 0)
                    {
+#if !defined (_XB10_PRODUCT_REQ_)
                         if (strcmp( "comcast", partnerId ) == 0 ) 
                         {
                            if( currentMacSecRequired != TRUE) 
@@ -2448,6 +2449,7 @@ CosaDmlDcSetFactoryReset
                            }
                         } 
                         else 
+#endif 
                         {
                            if( currentMacSecRequired != FALSE) 
                            {
