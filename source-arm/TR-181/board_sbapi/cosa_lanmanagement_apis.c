@@ -231,7 +231,7 @@ static int generateIpv6LanPrefix(char *lanPrefix, int lanPrefixLen) {
 static int setLanIpv6ULAPrefix(char *ula_prefix) {
 
     CCSP_MESSAGE_BUS_INFO *bus_info = (CCSP_MESSAGE_BUS_INFO *)bus_handle;
-    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent), PSM_LANMANAGEMENTENTRY_LAN_ULA_PREFIX, (UINT)NULL, ula_prefix) )
+    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent), PSM_LANMANAGEMENTENTRY_LAN_ULA_PREFIX, 0, ula_prefix) )
     {
         return ANSC_STATUS_FAILURE;
     }
@@ -242,7 +242,7 @@ static int setLanIpv6ULAPrefix(char *ula_prefix) {
 static int setLanIpv6ULA(char *ula_prefix) {
 
     CCSP_MESSAGE_BUS_INFO *bus_info = (CCSP_MESSAGE_BUS_INFO *)bus_handle;
-    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent), PSM_LANMANAGEMENTENTRY_LAN_ULA, (UINT)NULL, ula_prefix) )
+    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent), PSM_LANMANAGEMENTENTRY_LAN_ULA, 0, ula_prefix) )
     {
         return ANSC_STATUS_FAILURE;
     }
@@ -255,7 +255,7 @@ static ANSC_STATUS setLanIpv6Enable(BOOLEAN ipv6_enable) {
 
     CCSP_MESSAGE_BUS_INFO *bus_info = (CCSP_MESSAGE_BUS_INFO *)bus_handle;
 
-    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent), PSM_LANMANAGEMENTENTRY_LAN_IPV6_ENABLE, (UINT)NULL, ( ipv6_enable ) ? "TRUE"  : "FALSE"))
+    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent), PSM_LANMANAGEMENTENTRY_LAN_IPV6_ENABLE, 0, ( ipv6_enable ) ? "TRUE"  : "FALSE"))
     {
         return ANSC_STATUS_FAILURE;
     }
@@ -267,7 +267,7 @@ static ANSC_STATUS setLanIpv6UlaEnable(BOOLEAN ula_enable) {
 
     CCSP_MESSAGE_BUS_INFO *bus_info = (CCSP_MESSAGE_BUS_INFO *)bus_handle;
 
-    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, "eRT.", PSM_LANMANAGEMENTENTRY_LAN_ULA_ENABLE, (UINT)NULL, ( ula_enable ) ? "TRUE"  : "FALSE"))
+    if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, "eRT.", PSM_LANMANAGEMENTENTRY_LAN_ULA_ENABLE, 0, ( ula_enable ) ? "TRUE"  : "FALSE"))
     {
         return ANSC_STATUS_FAILURE;
     }
@@ -394,11 +394,11 @@ ANSC_STATUS CosaDmlLanManagement_SetLanIpv6Ula(char *lan_prefix, int lan_prefix_
 
         CCSP_MESSAGE_BUS_INFO *bus_info = (CCSP_MESSAGE_BUS_INFO *)bus_handle;
         if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent),
-                       PSM_LANMANAGEMENTENTRY_LAN_ULA_PREFIX, (UINT)NULL, lan_prefix) ) {
+                       PSM_LANMANAGEMENTENTRY_LAN_ULA_PREFIX, 0, lan_prefix) ) {
             return ANSC_STATUS_FAILURE;
         }
         if(CCSP_SUCCESS != PSM_Set_Record_Value2(bus_info, g_GetSubsystemPrefix(g_pDslhDmlAgent),
-                       PSM_LANMANAGEMENTENTRY_LAN_ULA, (UINT)NULL, lan_ula) ) {
+                       PSM_LANMANAGEMENTENTRY_LAN_ULA, 0, lan_ula) ) {
             return ANSC_STATUS_FAILURE;
         }
     }
