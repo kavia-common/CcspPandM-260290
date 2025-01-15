@@ -79,6 +79,13 @@
 
 #define UTOPIA_AVAHI_ENABLED            "ccsp_zeroconf_enabled"
 
+#if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+#define WAN_DBUS_PATH                   "/com/cisco/spvtg/ccsp/wanmanager"
+#define WAN_COMPONENT_NAME              "eRT.com.cisco.spvtg.ccsp.wanmanager"
+#define WAN_DML_IF_COUNT                "Device.X_RDK_WanManager.InterfaceNumberOfEntries"
+#define WAN_DML_VIF_COUNT               "Device.X_RDK_WanManager.Interface.%lu.VirtualInterfaceNumberOfEntries"
+#define WAN_DML_VIF_IP_MODE             "Device.X_RDK_WanManager.Interface.%lu.VirtualInterface.%lu.IP.Mode"
+#endif
 
 
 /**********************************************************************

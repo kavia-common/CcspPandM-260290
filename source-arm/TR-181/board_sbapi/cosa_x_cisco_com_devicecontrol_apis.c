@@ -94,6 +94,10 @@
 #define LED_BLINK 1
 #define FR_BLINK_INTRVL 3
 #endif
+#if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+#include "cosa_x_cisco_com_devicecontrol_internal.h"
+#include <errno.h>
+#endif
 
 extern void* g_pDslhDmlAgent;
 
@@ -2837,6 +2841,100 @@ CosaDmlDcGetDeviceMode
 
     return ANSC_STATUS_SUCCESS;
 }
+#if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+void  Set_IPMode_AllInterfaces(ULONG value)
+{
+    ULONG                   ulIntTotal             = 0;
+    ULONG                   ulVirIntTotal          = 0;
+    ULONG                   ulIntIndex             = 0;
+    ULONG                   ulVirIntIndex          = 0;
+    errno_t                 rc                     = -1;
+    char                    paramName[256]         = {0};
+    CCSP_MESSAGE_BUS_INFO   *bus_info              = (CCSP_MESSAGE_BUS_INFO *)bus_handle;
+    char*                   faultParam             = NULL;
+    char*                   modes[3]               = {"IPv4 Only","IPv6 Only","Dual Stack"};
+    int                     ret, nval;
+    parameterValStruct_t    **valWanDML;
+    char                    *parameterNames[1]     = {};
+
+    rc = sprintf_s(paramName, sizeof(paramName), WAN_DML_IF_COUNT);
+    if(rc < EOK)  
+    {
+        ERR_CHK(rc);
+    }	
+    parameterNames[0]  = paramName;
+
+    ret = CcspBaseIf_getParameterValues(
+        bus_handle,
+        WAN_COMPONENT_NAME,
+        WAN_DBUS_PATH,
+        parameterNames,
+        1,
+        &nval,
+        &valWanDML);
+
+    if (CCSP_SUCCESS == ret) {
+        ulIntTotal = atoi(valWanDML[0]->parameterValue);
+    }
+
+    if (valWanDML) {
+        free_parameterValStruct_t (bus_handle, nval, valWanDML);
+    }
+	
+    for ( ulIntIndex = 1; ulIntIndex <= ulIntTotal; ulIntIndex++ )
+    {
+        rc = sprintf_s(paramName, sizeof(paramName), WAN_DML_VIF_COUNT, ulIntIndex);
+
+        if(rc < EOK){
+            ERR_CHK(rc);
+        }
+	parameterNames[0]  = paramName;
+
+        ret = CcspBaseIf_getParameterValues(
+              bus_handle,
+              WAN_COMPONENT_NAME,
+              WAN_DBUS_PATH,
+              parameterNames,
+              1,
+              &nval,
+              &valWanDML);
+        
+        if (CCSP_SUCCESS == ret){
+            ulVirIntTotal = atoi(valWanDML[0]->parameterValue);
+        }
+
+        if (valWanDML){
+            free_parameterValStruct_t (bus_handle, nval, valWanDML);
+        }
+
+        for ( ulVirIntIndex = 1; ulVirIntIndex <= ulVirIntTotal; ulVirIntIndex++ )
+        {
+            memset(paramName,0,sizeof(paramName));
+
+            rc = sprintf_s(paramName, sizeof(paramName), WAN_DML_VIF_IP_MODE, ulIntIndex,ulVirIntIndex);
+            if(rc < EOK)
+            {
+                ERR_CHK(rc);
+            }
+            parameterValStruct_t  valueStruct = { paramName, modes[value-2], ccsp_string};
+            ret = CcspBaseIf_setParameterValues(
+                      bus_handle,
+                      WAN_COMPONENT_NAME,
+                      WAN_DBUS_PATH,
+                      0, 0x0,   /* session id and write id */
+                      (void*)&valueStruct,
+                      1,
+                      TRUE,   /* no commit */
+                      &faultParam);	
+
+	    if (ret != CCSP_SUCCESS && faultParam){
+                fprintf(stderr, "Error:Failed to SetValue for param '%s'\n", faultParam);
+                bus_info->freefunc(faultParam);
+	    }
+        }
+    }
+}
+#endif
 
 ANSC_STATUS CosaDmlDcSetDeviceMode
     (
@@ -2847,7 +2945,7 @@ ANSC_STATUS CosaDmlDcSetDeviceMode
     UNREFERENCED_PARAMETER(hContext);
     char buf[8];
     ULONG oldValue;
-   
+
     /*If TLV202 & saRgDeviceMode are both present in CM config file, only TLV202 can take effect*/
     buf[0] = 0;
     commonSyseventGet("ert_im",buf,sizeof(buf));
@@ -2859,6 +2957,13 @@ ANSC_STATUS CosaDmlDcSetDeviceMode
         return(ANSC_STATUS_FAILURE);
     if(oldValue==value)
         return(ANSC_STATUS_SUCCESS);
+
+#if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+    if (value > COSA_DML_DEVICE_MODE_Bridge) //If set to bridge mode(value = 1), IP.Mode to be unchanged.
+    {
+        Set_IPMode_AllInterfaces(value);
+    }
+#endif
     value--;
     snprintf(buf,sizeof(buf),"%lu",value);
 //  syscfg_set_commit(NULL, "last_erouter_mode", buf);
