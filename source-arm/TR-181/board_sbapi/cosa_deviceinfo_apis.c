@@ -2087,7 +2087,7 @@ CosaDmlDiGetProcessorSpeed
 
     memset(line, 0, sizeof(line));
 
-#ifdef _COSA_BCM_ARM_
+#if defined(_COSA_BCM_ARM_) || defined(_COSA_QCA_ARM_)
 #if defined (_SR300_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
     if(pValue && pulSize)
     {
