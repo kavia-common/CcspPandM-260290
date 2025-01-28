@@ -80,6 +80,8 @@ _COSA_DATAMODEL_DEVICEINFO_CLASS_CONTENT
 {
     COSA_DATAMODEL_DEVICEINFO_CLASS_CONTENT
     BOOL            bEnableMoCAforXi5;
+    BOOL                RollBackParam;
+    int                 RollBackIntParam;
 #ifdef CONFIG_INTERNET2P0
     BOOL		bWiFiConfigued;	
     BOOL		bCaptivePortalEnable;	

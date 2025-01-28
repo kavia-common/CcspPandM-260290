@@ -4228,7 +4228,46 @@
           </parameters>
 
         </object>
+        <object>
+          <name>RollbackTesting</name>
+          <objectType>object</objectType>
+          <functions>
+            <func_GetParamBoolValue>DeviceInfo_GetParamBoolValue</func_GetParamBoolValue>
+            <func_GetParamStringValue>DeviceInfo_GetParamStringValue</func_GetParamStringValue>
+            <func_SetParamBoolValue>DeviceInfo_SetParamBoolValue</func_SetParamBoolValue>
+            <func_SetParamIntValue>DeviceInfo_SetParamIntValue</func_SetParamIntValue>
+            <func_GetParamIntValue>DeviceInfo_GetParamIntValue</func_GetParamIntValue>
+            <func_SetParamStringValue>DeviceInfo_SetParamStringValue</func_SetParamStringValue>
+          </functions>
+          <parameters>
+             <parameter>
+               <name>StringParam</name>
+               <type>string(64)</type>
+               <syntax>string</syntax>
+               <writable>true</writable>
+             </parameter>
 
+             <parameter>
+               <name>ReadOnlyStringParam</name>
+               <type>string(64)</type>
+               <syntax>string</syntax>
+             </parameter>
+
+             <parameter>
+               <name>BoolParam</name>
+               <type>boolean</type>
+               <syntax>bool</syntax>
+               <writable>true</writable>
+             </parameter>
+
+             <parameter>
+               <name>IntParam</name>
+               <type>int</type>
+               <syntax>int</syntax>
+               <writable>true</writable>
+             </parameter>
+          </parameters>
+        </object>
         <object>
 
           <name>MemoryStatus</name>

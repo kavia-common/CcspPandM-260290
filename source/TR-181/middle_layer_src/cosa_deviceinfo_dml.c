@@ -571,7 +571,7 @@ DeviceInfo_GetParamBoolValue
     )
 {
     BOOL                            bReturnValue;
-    
+    PCOSA_DATAMODEL_DEVICEINFO      pMyObject = (PCOSA_DATAMODEL_DEVICEINFO)g_pCosaBEManager->hDeviceInfo;
     if (strcmp(ParamName, "ClearResetCount") == 0)
     {
         *pBool = FALSE ; 
@@ -601,7 +601,11 @@ DeviceInfo_GetParamBoolValue
 
         return TRUE;
     }
-
+    if(strcmp(ParamName, "BoolParam") == 0)
+    {
+        *pBool = pMyObject->RollBackParam;
+        return TRUE;
+    }
     if (strcmp(ParamName, "X_RDKCENTRAL-COM_OnBoarding_DeleteLogs") == 0)
     {
         *pBool = FALSE ;
@@ -628,7 +632,6 @@ DeviceInfo_GetParamBoolValue
     }
     else
     {
-        /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
         return FALSE;
     }
 }
@@ -672,6 +675,13 @@ DeviceInfo_GetParamIntValue
     )
 {
     UNREFERENCED_PARAMETER(hInsContext);
+    PCOSA_DATAMODEL_DEVICEINFO   pMyObject = (PCOSA_DATAMODEL_DEVICEINFO)g_pCosaBEManager->hDeviceInfo;
+    /* check the parameter name and return the corresponding value */
+    if (strcmp(ParamName, "IntParam") == 0)
+    {
+        *pInt =  pMyObject->RollBackIntParam;
+        return TRUE;
+    }
     /* check the parameter name and return the corresponding value */
 #ifndef FEATURE_FWUPGRADE_MANAGER
     if (strcmp(ParamName, "X_RDKCENTRAL-COM_FirmwareDownloadAndFactoryReset") == 0)
@@ -1036,6 +1046,11 @@ DeviceInfo_GetParamStringValue
         syscfg_get(NULL, "X_RDKCENTRAL-COM_LastRebootReason", pValue, *pulSize);
         return 0;
     }
+    if (strcmp(ParamName, "StringParam") == 0)
+    {
+        syscfg_get(NULL, "StringParam", pValue, *pulSize);
+        return 0;
+    }
 
 #if !defined(_SR213_PRODUCT_REQ_) && !defined (_WNXL11BWL_PRODUCT_REQ_) && !defined (_SCER11BEL_PRODUCT_REQ_)
     if (strcmp(ParamName, "X_RDKCENTRAL-COM_InActiveFirmware") == 0)
@@ -1218,6 +1233,11 @@ DeviceInfo_SetParamBoolValue
         pMyObject->CustomDataModelEnabled = bValue;
         return TRUE;
     }
+    if (strcmp(ParamName, "BoolParam") == 0)
+    {
+        pMyObject->RollBackParam = bValue;
+        return TRUE;
+    }
 
     bReturnValue =
         DeviceInfo_SetParamBoolValue_Custom
@@ -1233,7 +1253,7 @@ DeviceInfo_SetParamBoolValue
     }
     else
     {
-        /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
+        /*CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName));*/
         return FALSE;
     }
 }
@@ -1277,6 +1297,28 @@ DeviceInfo_SetParamIntValue
     )
 {
     UNREFERENCED_PARAMETER(hInsContext);
+
+    if (strcmp(ParamName, "IntParam") == 0)
+    {
+        PCOSA_DATAMODEL_DEVICEINFO   pMyObject = (PCOSA_DATAMODEL_DEVICEINFO)g_pCosaBEManager->hDeviceInfo;
+        char buf[16]={0};
+        errno_t rc = -1;
+        rc = sprintf_s(buf, sizeof(buf), "%d", iValue);
+        if(rc < EOK)
+        {
+          ERR_CHK(rc);
+          return FALSE;
+        }
+        if (syscfg_set_commit(NULL, "IntParam", buf) != 0)
+        {
+            AnscTraceWarning(("syscfg_set failed\n"));
+        } 
+        else
+        {
+            pMyObject->RollBackIntParam = iValue;
+        }
+        return TRUE;
+    }
     /* check the parameter name and set the corresponding value */
 #ifndef FEATURE_FWUPGRADE_MANAGER
     if (strcmp(ParamName, "X_RDKCENTRAL-COM_FirmwareDownloadAndFactoryReset") == 0)
@@ -2084,6 +2126,24 @@ DeviceInfo_SetParamStringValue
                 }
 	    return TRUE;
 				
+        }
+
+    rc = strcmp_s("StringParam", strlen("StringParam"), ParamName,&ind);
+    ERR_CHK(rc);
+    if((!ind) && (rc == EOK))
+        {
+            OnboardLog("RollBack_StringParam %s\n", pString);
+            char *p= strchr(pString, 'D');
+            if(p != NULL)
+            {
+                if (syscfg_set(NULL, "StringParam", pString) != 0)
+	            {
+			        AnscTraceWarning(("syscfg_set failed for RollBack_StringParam \n"));
+                    }
+	        return TRUE;
+            }
+            else
+                return FALSE;
         }
     
     rc = strcmp_s("X_COMCAST-COM_EMS_MobileNumber", strlen("X_COMCAST-COM_EMS_MobileNumber"), ParamName,&ind);
