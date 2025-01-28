@@ -117,13 +117,6 @@ ssp_PnmMbi_SendTransferCompleteSignal
         void
     );
 
-DBusHandlerResult
-CcspPandM_path_message_func
-    (
-        DBusConnection  *conn,
-        DBusMessage     *message,
-        void            *user_data
-    );
 
 /*
 static DBusHandlerResult
