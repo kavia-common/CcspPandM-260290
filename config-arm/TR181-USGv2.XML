@@ -2328,6 +2328,12 @@
                                     <type>string</type>
                                     <syntax>string</syntax>
                                     <writable>true</writable>
+			        </parameter>
+				<parameter>
+                                    <name>DCMConfigForceDownload</name>
+                                    <type>boolean</type>
+                                    <syntax>bool</syntax>
+                                    <writable>true</writable>
                                 </parameter>
                             </parameters>
                             <objects>

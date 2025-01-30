@@ -22061,6 +22061,14 @@ Telemetry_GetParamBoolValue ( ANSC_HANDLE hInsContext, char* ParamName, BOOL* pB
             CcspTraceError(("syscfg_get failed for MessageBusSource\n"));
         }
     }
+    else if(AnscEqualString(ParamName, "DCMConfigForceDownload", TRUE)) {
+        *pBool = FALSE;
+       return TRUE;
+    }
+    else
+    {
+        CcspTraceError(("%s: Unknown parameter %s\n", __FUNCTION__, ParamName));
+    }
     return FALSE;
 }
 
@@ -22112,6 +22120,42 @@ Telemetry_SetParamBoolValue (ANSC_HANDLE hInsContext, char* ParamName, BOOL bVal
             }
         }
 
+    }
+    else if (AnscEqualString(ParamName, "DCMConfigForceDownload", TRUE)) {
+        if (bValue) {
+            char value[8] = {'\0'};
+            char enabled_version[MAX_T2_VER_LEN + 16] = {'\0'};
+            snprintf(enabled_version, sizeof(enabled_version), "T2Enable");
+            if (syscfg_get(NULL, enabled_version, value, sizeof(value)) == 0) {
+                if (value[0] != '\0') {
+                    if (strcmp(value, "true") == 0) {
+                        pid_t pid = 0;
+                        FILE *fp = popen("pidof telemetry2_0", "r");
+                        if (fp) {
+                            if (fscanf(fp, "%d", &pid) == 1) {
+                                CcspTraceInfo(("Telemetry_SetParamBoolValue: Found telemetry2_0 PID: %d\n", pid));
+                                if (kill(pid, 12) == -1) {
+                                    CcspTraceError(("Telemetry_SetParamBoolValue: Error sending signal 12 to PID %d\n", pid));
+                                } else {
+                                    CcspTraceInfo(("Telemetry_SetParamBoolValue: Successfully sent signal 12 to PID %d\n", pid));
+                                }
+                            } else {
+                                CcspTraceInfo(("Telemetry_SetParamBoolValue: telemetry2_0 process not found.\n"));
+                            }
+                            pclose(fp);
+                        }
+                    }
+                }
+            } else {
+                CcspTraceError(("Telemetry_SetParamBoolValue: Failed to get value for %s\n", enabled_version));
+                CcspTraceError(("Telemetry_SetParamBoolValue: syscfg_get returned an error for key %s\n", enabled_version));
+            }
+        }
+        return TRUE;
+    }
+    else
+    {
+        CcspTraceError(("%s Unknown parameter %s\n", __FUNCTION__, ParamName));
     }
     return FALSE;
 }
