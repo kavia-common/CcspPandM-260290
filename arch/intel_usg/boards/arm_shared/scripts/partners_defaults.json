@@ -124,7 +124,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
 },
 
@@ -218,7 +219,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
 },
 
@@ -321,7 +323,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "false",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "false",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "false",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "false"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "false",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "false"
       }
    },
 
@@ -439,7 +442,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "false",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "false",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "false",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "false"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "false",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "false"
       }
    },
 
@@ -551,7 +555,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
    },
 
@@ -664,7 +669,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
    },
 
@@ -785,7 +791,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
    },
 
@@ -879,7 +886,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
    },
 "axb3retail" : {
@@ -971,7 +979,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
   },
    "unknown" : {
@@ -1063,7 +1072,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
    },
 
@@ -1160,7 +1170,8 @@
             "Device.X_RDK_Features.HarvesterScanPublicWiFi" : "true",
             "Device.X_RDK_Features.HomeSecurity.Enable" : "true",
             "Device.X_RDK_Features.GatewayFailover.Enable" : "true",
-            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true"
+            "Device.X_RDK_Features.UseCEDMPasswordForGUI" : "true",
+            "Device.X_RDK_Features.HotSpotSupport.Enable" : "true"
       }
    }
 
