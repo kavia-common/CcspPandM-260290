@@ -671,6 +671,10 @@ DDNSHostname_DelEntry
     PCOSA_CONTEXT_LINK_OBJECT  pLinkObj      = (PCOSA_CONTEXT_LINK_OBJECT)hInstance;
     ANSC_STATUS                returnStatus  = ANSC_STATUS_SUCCESS;
 
+    if(MAX_HOST_COUNT == AnscSListQueryDepth(&pDynamicDns->DDNSHostList)) {
+        return returnStatus;
+    }
+
     CosaDmlDynamicDns_Host_DelEntry(pLinkObj->InstanceNumber);
     AnscSListPopEntryByLink((PSLIST_HEADER)&pDynamicDns->DDNSHostList, &pLinkObj->Linkage);
     if (pLinkObj->bNew)
