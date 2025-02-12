@@ -4595,41 +4595,44 @@ void CosaDmlDiSet_RebootDevice(char* pValue)
 }
 
 #ifndef FEATURE_FWUPGRADE_MANAGER
+#define SNMP_FW_FR "/tmp/snmpFWFR"
 static void*
 FirmwareDownloadAndFactoryReset(void* arg)
 {
     UNREFERENCED_PARAMETER(arg);
-    char URL[256]={0};
-    char Imagename[256]={0};
-    
-    if(syscfg_get(NULL,"xconf_url",URL, sizeof(URL)) != 0)
+
+    if( access(SNMP_FW_FR, F_OK) == 0 )
     {
-        commonSyseventSet("fw_update_inprogress", "false");
-        CcspTraceError(("FirmwareDownloadAndFactoryReset: failed to get url"));
-        return NULL;
-    }
-    if(syscfg_get(NULL,"fw_to_upgrade",Imagename,sizeof(Imagename)) != 0)
-    {
-        commonSyseventSet("fw_update_inprogress", "false");
-        CcspTraceError(("FirmwareDownloadAndFactoryReset: failed to get image name"));
-        return NULL;
-    }
-    
-    CcspTraceWarning(("%s: ImageName %s, url %s\n", __FUNCTION__, Imagename, URL));
-    if(strlen(URL)==0 || strlen(Imagename)==0)
-    {
-        CcspTraceInfo(( "Imagename and URL NULL, go for snmp reboot .\n"));
+        CcspTraceInfo(("%s: SNMP Upgrade\n", __FUNCTION__));
         if( RETURN_ERR == cm_hal_FWupdateAndFactoryReset( NULL, NULL ))
         {
             commonSyseventSet("fw_update_inprogress", "false");
-            CcspTraceError(("FirmwareDownloadAndFactoryReset :cm_hal_FWupdateAndFactoryReset failed\n"));
+            CcspTraceError(("FirmwareDownloadAndFactoryReset :cm_hal_FWupdateAndFactoryReset failed for snmp upgrade\n"));
         }
+        v_secure_system("rm -rf %s", SNMP_FW_FR);
     }
     else
     {
+        char URL[256]={0};
+        char Imagename[256]={0};
+
+        if(syscfg_get(NULL,"xconf_url",URL, sizeof(URL)) != 0)
+        {
+            commonSyseventSet("fw_update_inprogress", "false");
+            CcspTraceError(("FirmwareDownloadAndFactoryReset: failed to get url\n"));
+            return NULL;
+        }
+        if(syscfg_get(NULL,"fw_to_upgrade",Imagename,sizeof(Imagename)) != 0)
+        {
+            commonSyseventSet("fw_update_inprogress", "false");
+            CcspTraceError(("FirmwareDownloadAndFactoryReset: failed to get image name\n"));
+            return NULL;
+        }
+
+        CcspTraceWarning(("%s: ImageName %s, url %s\n", __FUNCTION__, Imagename, URL));
         if( RETURN_ERR == cm_hal_FWupdateAndFactoryReset( URL, Imagename ))
         {
-            CcspTraceError(("FirmwareDownloadAndFactoryReset :cm_hal_FWupdateAndFactoryReset failed\n"));
+            CcspTraceError(("FirmwareDownloadAndFactoryReset :cm_hal_FWupdateAndFactoryReset failed for webpa.\n"));
             commonSyseventSet("fw_update_inprogress", "false");
         }
     }
