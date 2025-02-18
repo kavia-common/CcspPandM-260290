@@ -459,7 +459,7 @@ CosaDmlUIIPRangeGetNumberOfEntries
     if (!Utopia_Init(&ctx)) {
         CcspTraceWarning(("%s: Utopia_Init error\n", __FUNCTION__));
         fprintf(stderr, "%s: Utopia_Init error\n", __FUNCTION__);
-        return ANSC_STATUS_FAILURE;
+        return 0;
     }
     
     Utopia_RawGet(&ctx, NULL, IPRANGE_UTKEY_PREFIX"count", countStr, sizeof(countStr));
