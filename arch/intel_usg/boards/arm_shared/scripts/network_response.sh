@@ -85,7 +85,7 @@ checkForWanFailOver()
 	defaultWanIf=`sysevent get wan_ifname`
 
 	echo_t "currentWanIf: $currentWanIf  defaultWanIf: $defaultWanIf"
-	if [ "$currentWanIf" == "$defaultWanIf" ];then
+	if [ "x$currentWanIf" = "x" ] || [ "$currentWanIf" == "$defaultWanIf" ];then
 		AllowRemoteInterfaces=`dmcli eRT getv Device.X_RDK_WanManager.AllowRemoteInterfaces | grep value | cut -f3 -d : | cut -f2 -d" "`
  		Interface_Available_Status=`dmcli eRT getv Device.X_RDK_WanManager.InterfaceAvailableStatus | grep -i "REMOTE_LTE,1"`
 		echo_t "AllowRemoteInterfaces: $AllowRemoteInterfaces  Interface_Available_Status: $Interface_Available_Status"
