@@ -167,6 +167,7 @@ extern COSARegisterCallBackAfterInitDmlProc  g_RegisterCallBackAfterInitDml;
 #define COSA_DATAMODEL_DYNDNS_OID                               43
 #endif
 
+#define COSA_DATAMODEL_FEATURES_OID                             44
 
 /*
  * This is the cosa datamodel backend manager which is used to manager all backend object
@@ -175,6 +176,7 @@ extern COSARegisterCallBackAfterInitDmlProc  g_RegisterCallBackAfterInitDml;
     /* duplication of the base object class content */                                      \
     COSA_BASE_CONTENT                                                                       \
     /* start of NAT object class content */                                                 \
+    ANSC_HANDLE                  hFeatures;                                                 \
     ANSC_HANDLE                  hNat;                                                      \
     ANSC_HANDLE                  hDiag;                                                     \
     ANSC_HANDLE                  hDhcpv4;                                                   \

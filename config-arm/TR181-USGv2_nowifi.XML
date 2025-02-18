@@ -150,6 +150,27 @@
       </parameters>
 
     </object>
+    <object>
+     <name>X_RDK_Features</name>
+     <objectType>object</objectType>
+      <objects>
+       <object>
+        <name>GatewayFailover</name>
+        <objectType>object</objectType>
+        <functions>
+         <func_GetParamBoolValue>GatewayFailover_GetParamBoolValue</func_GetParamBoolValue>
+        </functions>
+        <parameters>
+         <parameter>
+          <name>Enable</name>
+          <type>boolean</type>
+          <syntax>bool</syntax>
+          <writable>false</writable>
+         </parameter>
+        </parameters>
+      </object>
+     </objects>
+    </object>
 <?ifndef BCI?>
 
 

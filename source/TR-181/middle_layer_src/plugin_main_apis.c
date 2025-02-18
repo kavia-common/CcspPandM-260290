@@ -140,6 +140,8 @@
 #include "cosa_common_util.h"
 #endif
 
+#include "cosa_x_rdk_features_internal.h"
+
 #if  defined  (WAN_FAILOVER_SUPPORTED) || defined(RDKB_EXTENDER_ENABLED) ||  defined(RBUS_BUILD_FLAG_ENABLE) || defined (_HUB4_PRODUCT_REQ_) || defined (_PLATFORM_RASPBERRYPI_) || defined (RBUS_WAN_IP)
 #include "cosa_rbus_handler_apis.h"
 #endif
@@ -301,6 +303,9 @@ CosaBackEndManagerInitialize
     printf("PandM DM initialize...\n");
 
     /* Create all object */
+    pMyObject->hFeatures     = (ANSC_HANDLE)CosaFeaturesCreate();
+    AnscTraceWarning(("  CosaFeaturesCreate done!\n"));
+
     pMyObject->hNat           = (ANSC_HANDLE)CosaNatCreate();
     AnscTraceWarning(("  CosaNatCreate done!\n"));
 #if !defined (RESOURCE_OPTIMIZATION)
