@@ -26,6 +26,7 @@
 #include "mocks/speedboostRbusHandlersMock.h"
 #include "mocks/speedboostSchedulerApisMock.h"
 #include "mocks/cosaDeviceInfoApisMock.h"
+#include "mocks/cosaDeviceInfoApisCustomMock.h"
 #include "mocks/parodusInterfaceMock.h"
 #include <mocks/mock_utopia.h>
 #include <mocks/mock_rbus.h>
@@ -66,6 +67,7 @@ class PandMSSPTestFixture : public ::testing::Test {
         msgpackMock mockedMsgpack;
         cosaDeviceInfoApisMock mockedCosaDeviceInfoApis;
         parodusInterfaceMock mockedParodusInterfaceMock;
+        cosaDeviceInfoApisCustomMock mockedCosaDeviceInfoApisCustom;
 
         PandMSSPTestFixture();
         virtual ~PandMSSPTestFixture();

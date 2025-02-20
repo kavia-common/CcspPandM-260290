@@ -22,12 +22,14 @@
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
+#define ANSC_STATUS unsigned long
 
 class cosaDeviceInfoApis
 {
     public:
         virtual ~cosaDeviceInfoApis() {}
         virtual void CosaDmlDiSet_DisableRemoteManagement() = 0;
+        virtual ANSC_STATUS CosaDmlDiSetEnableMoCAforXi5Flag (void*, bool*, bool*) = 0;
 };
 
 class cosaDeviceInfoApisMock : public cosaDeviceInfoApis
@@ -35,5 +37,6 @@ class cosaDeviceInfoApisMock : public cosaDeviceInfoApis
     public:
         virtual ~cosaDeviceInfoApisMock() {}
         MOCK_METHOD0(CosaDmlDiSet_DisableRemoteManagement, void());
+        MOCK_METHOD3(CosaDmlDiSetEnableMoCAforXi5Flag, ANSC_STATUS(void*, bool*, bool*));
 };
 #endif

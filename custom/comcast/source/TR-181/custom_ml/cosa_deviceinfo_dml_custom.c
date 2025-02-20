@@ -463,6 +463,15 @@ PCOSA_DATAMODEL_DEVICEINFO      pMyObject = (PCOSA_DATAMODEL_DEVICEINFO)g_pCosaB
 	FILE *fp = NULL;
 	sysevent_led_fd = sysevent_open("127.0.0.1", SE_SERVER_WELL_KNOWN_PORT, SE_VERSION, "OperationalStateHandler", &sysevent_led_token);
 #endif
+	char val[8];
+	if(!syscfg_get( NULL, "WiFiPersonalizationSupport" , val, sizeof(val)))
+	{
+		if (strcmp(val, "false") == 0)
+		{
+			CcspTraceInfo(("WiFiPersonalization is Disabled. Setting ConfigureWiFi to FALSE\n"));
+			bValue = FALSE;
+		}
+	}
 	if ( bValue == TRUE )
 	{
 

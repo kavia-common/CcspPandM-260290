@@ -22,6 +22,8 @@
 #ifndef PANDMSSP_FIXTURE_G_MOCK
 #define PANDMSSP_FIXTURE_G_MOCK
 
+PCOSA_BACKEND_MANAGER_OBJECT g_pCosaBEManager = NULL;
+
 rbusHandlerMock * g_rbusHandlerMock = nullptr;
 PsmMock * g_psmMock = nullptr;
 BaseAPIMock * g_baseapiMock = nullptr;
@@ -44,6 +46,7 @@ base64Mock *g_base64Mock = nullptr;
 msgpackMock *g_msgpackMock = nullptr;
 cosaDeviceInfoApisMock * g_cosaDeviceInfoApisMock = nullptr;
 parodusInterfaceMock *g_parodusInterfaceMock = nullptr;
+cosaDeviceInfoApisCustomMock * g_cosaDeviceInfoApisCustomMock = nullptr;
 
 PandMSSPTestFixture::PandMSSPTestFixture()
 {
@@ -68,6 +71,7 @@ PandMSSPTestFixture::PandMSSPTestFixture()
     g_msgpackMock = new msgpackMock;
     g_cosaDeviceInfoApisMock = new cosaDeviceInfoApisMock;
     g_parodusInterfaceMock = new parodusInterfaceMock;
+    g_cosaDeviceInfoApisCustomMock = new cosaDeviceInfoApisCustomMock;
 }
 
 PandMSSPTestFixture::~PandMSSPTestFixture()
@@ -93,6 +97,7 @@ PandMSSPTestFixture::~PandMSSPTestFixture()
     delete g_msgpackMock;
     delete g_cosaDeviceInfoApisMock;
     delete g_parodusInterfaceMock;
+    delete g_cosaDeviceInfoApisCustomMock;
 
     g_rbusHandlerMock = nullptr;
     g_utopiaMock = nullptr;
@@ -115,6 +120,7 @@ PandMSSPTestFixture::~PandMSSPTestFixture()
     g_msgpackMock = nullptr;
     g_cosaDeviceInfoApisMock = nullptr;
     g_parodusInterfaceMock = nullptr;
+    g_cosaDeviceInfoApisCustomMock = nullptr;
 }
 
 void PandMSSPTestFixture::SetUp()

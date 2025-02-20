@@ -29,3 +29,12 @@ extern "C" void CosaDmlDiSet_DisableRemoteManagement()
         g_cosaDeviceInfoApisMock->CosaDmlDiSet_DisableRemoteManagement();
     }
 }
+
+extern "C" ANSC_STATUS CosaDmlDiSetEnableMoCAforXi5Flag(void* hContext, bool* pValue, bool* pEnableMoCAforXi5Flag)
+{
+    if (g_cosaDeviceInfoApisMock)
+    {
+        return g_cosaDeviceInfoApisMock->CosaDmlDiSetEnableMoCAforXi5Flag(hContext, pValue, pEnableMoCAforXi5Flag);
+    }
+    return -1;
+}

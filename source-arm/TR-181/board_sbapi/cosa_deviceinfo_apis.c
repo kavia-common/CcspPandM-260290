@@ -3372,18 +3372,6 @@ void FillPartnerIDValues(cJSON *json , char *partnerID , PCOSA_DATAMODEL_RDKB_UI
                                 paramObjVal =cJSON_GetObjectItem(cJSON_GetObjectItem( partnerObj, "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.WiFiPersonalization.Support"), "ActiveValue");
                                 if ( paramObjVal != NULL )
                                 {
-					if ( strcmp(paramObjVal->valuestring, "true") != 0)
-					{
-						//to prevent traffic being redirected to lan ip
-						if (syscfg_set_commit(NULL, "CaptivePortal_Enable", "false") == 0)
-                                                {
-						    CcspTraceWarning(("%s - CaptivePortal_Enable set to false\n", __FUNCTION__));
-					        }
-						else
-						{
-						    CcspTraceWarning(("syscfg_set failed for CaptivePortal_Enable\n"))
-						}
-					}
 					FillParamBool(partnerObj, "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.WiFiPersonalization.Support", &PUiBrand->WifiPersonal.Support);
 				}
 				else
