@@ -24,6 +24,10 @@
 #source /fss/gw/etc/utopia/service.d/log_env_var.sh
 source /etc/utopia/service.d/log_capture_path.sh
 
+# RDKB-58908 Execute this script only if MoCA is initialized
+moca_init_done=`sysevent get moca_init`
+
+if [ "$moca_init_done" == "completed" ]; then
 #loop=1
 
 #while [ $loop -eq 1 ]
@@ -60,3 +64,7 @@ source /etc/utopia/service.d/log_capture_path.sh
 	echo_t "Obtaining the MoCA PrivacyEnabled.."
 	moca_privacy=`dmcli eRT retv Device.MoCA.Interface.1.PrivacyEnabled`
 	echo_t "MOCA_PRIVACY:$moca_privacy"
+else
+	echo_t "MoCA is not initalized. Skipping moca_status.sh"
+	sleep 1
+fi
