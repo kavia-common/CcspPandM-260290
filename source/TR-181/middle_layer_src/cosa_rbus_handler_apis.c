@@ -72,6 +72,7 @@ static token_t sysevent_token = 0;
 #if defined (USE_REMOTE_DEBUGGER)
 char RRDIssueType[256];
 char RRDWebCfgData[256];
+bool RRD_BoolValue;
 #endif
 /***********************************************************************
 
@@ -108,6 +109,7 @@ rbusDataElement_t devCtrlRbusDataElements[] = {
 #if defined (USE_REMOTE_DEBUGGER)  
     {RRD_SET_ISSUE_EVENT, RBUS_ELEMENT_TYPE_EVENT, {RRD_GetStringHandler, RRD_SetStringHandler, NULL, NULL, NULL, NULL}},
     {RRD_WEBCFG_ISSUE_EVENT, RBUS_ELEMENT_TYPE_EVENT, {RRDWebCfg_GetStringHandler, RRDWebCfg_SetStringHandler, NULL, NULL, NULL, NULL}},
+    {RDM_DOWNLOAD_EVENT,RBUS_ELEMENT_TYPE_EVENT, {NULL, RRD_SetBoolHandler, NULL, NULL, NULL, NULL}},
 #endif  
 };
 
@@ -689,6 +691,65 @@ rbusError_t RRD_SetStringHandler(rbusHandle_t handle, rbusProperty_t property, r
 
     return RBUS_ERROR_SUCCESS;
 }
+
+rbusError_t RRD_SetBoolHandler(rbusHandle_t handle, rbusProperty_t property, rbusSetHandlerOptions_t* opts)
+{
+    (void) handle;
+    (void) opts;
+    char const* propertyName;
+    rbusError_t ret = RBUS_ERROR_SUCCESS;
+
+    CcspTraceInfo(("Enter %s \n", __FUNCTION__));
+
+    propertyName = rbusProperty_GetName(property);
+    if(propertyName)
+    {
+        CcspTraceInfo(("Called %s for [%s]\n", __FUNCTION__, propertyName));
+    }
+    else
+    {
+        CcspTraceError(("[%s]: Invalid property name\n", __FUNCTION__));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+
+    if(strcmp(propertyName, RDM_DOWNLOAD_EVENT) == 0)
+    {
+        rbusValue_t value = rbusProperty_GetValue(property);
+        if(rbusValue_GetType(value) != RBUS_BOOLEAN)
+        {
+            CcspTraceError(("[%s]: Invalid gettype name\n", __FUNCTION__));
+            return RBUS_ERROR_INVALID_INPUT;
+        }
+
+        bool prev_val = RRD_BoolValue;
+        RRD_BoolValue = rbusValue_GetBoolean(value);
+
+        CcspTraceInfo(("[%s]: Previous Boolean Value is %d\n", __FUNCTION__, prev_val));
+        CcspTraceInfo(("[%s]: New Boolean Value is %d\n", __FUNCTION__, RRD_BoolValue));
+
+        if(syscfg_set_commit(NULL, "RemoteDebuggerBoolValue", RRD_BoolValue ? "true" : "false") != 0)
+        {
+            CcspTraceError(("[%s]: Boolean Value as %d syscfg_set Failed!!!\n", __FUNCTION__, RRD_BoolValue));
+            return RBUS_ERROR_BUS_ERROR;
+        }
+
+        CcspTraceInfo(("[%s]: Publishing RBUS Event for Boolean Value as %d \n", __FUNCTION__, RRD_BoolValue));
+        ret = sendUpdateEvent( RDM_DOWNLOAD_EVENT, &RRD_BoolValue, &prev_val, RBUS_BOOLEAN);
+        if(ret != RBUS_ERROR_SUCCESS)
+        {
+           CcspTraceWarning(("%s: RBUS Publish event failed for %s with return : %s !!! \n ", __FUNCTION__, propertyName, rbusError_ToString(ret)));
+        }
+        else
+        {
+            CcspTraceInfo(("%s: RBUS Publish event success for %s !!! \n ", __FUNCTION__, propertyName));
+        }
+    }
+
+    CcspTraceInfo(("Exit %s \n", __FUNCTION__));
+
+    return RBUS_ERROR_SUCCESS;
+}
+
 #endif
 
 void *waitForTelemetryReady(void *arg) 

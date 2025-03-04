@@ -1180,6 +1180,23 @@ RDKRemoteDebugger_SetParamBoolValue
         char*                       ParamName,
         BOOL                        bValue
     );
+/***********************************************************************
+
+ APIs for Object:
+
+    Device.DeviceInfo.X_RDKCENTRAL-COM_RDKDownloadManager.InstallPackage
+
+    *  RDKDownloadManager_SetParamStringValue
+
+***********************************************************************/
+BOOL
+RDKDownloadManager_SetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       pString
+    );
+
 #endif
 
 /***********************************************************************
