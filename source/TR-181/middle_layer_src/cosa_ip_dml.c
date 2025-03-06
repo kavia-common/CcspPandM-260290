@@ -2556,8 +2556,13 @@ IPv4Address_GetParamUlongValue
 
     if (strcmp(ParamName, "AddressingType") == 0)
     {
-        /* collect value */
-        *puLong = pIPv4Addr->AddressingType;
+        /*
+         * The approach taken here is similar to the one taken by the previous 2 parameters.
+         * As this level of the datamodel involves both LAN and WAN interfaces and they use
+         * different variables in syscfg for persistent storage,below function is being used
+         * to take necessary decision-making to fetch the correct value from the appropriate place.
+         */
+        *puLong = _get_addressing_type(pIPInterface->Cfg.InstanceNumber);
         return TRUE;
     }
 

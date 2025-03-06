@@ -2784,7 +2784,7 @@ CosaDmlIpIfGetNumberOfV4Addrs
 
 **********************************************************************/
 
-static ULONG _get_addressing_type(ULONG  ulInstanceNumber)
+ULONG _get_addressing_type(ULONG  ulInstanceNumber)
 {
     char output[256] = {0};
     

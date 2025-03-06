@@ -677,6 +677,9 @@ CosaDmlIpIfGetV6Prefix2
 /*
  *  Helper functions, but in the position of SBAPI and called by middle layer code
  */
+
+ULONG _get_addressing_type(ULONG  ulInstanceNumber);
+
 #ifndef _COSA_SIM_
 
 /* Should NOT be a SBAPI function, but a helper function */
