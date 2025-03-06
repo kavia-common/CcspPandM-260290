@@ -9869,6 +9869,184 @@ DLCaStore_RFC_SetParamBoolValue
     prototype:
 
         BOOL
+        WPA3_Personal_Compatibility_RFC_GetParamBoolValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                BOOL*                       pBool
+            );
+
+    description:
+
+        This function is called to retrieve Boolean parameter value for
+		WPA3 personal compatibility RFC;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                BOOL*                       pBool
+                The buffer of returned boolean value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+
+BOOL
+WPA3_Personal_Compatibility_RFC_GetParamBoolValue
+    (
+         ANSC_HANDLE                hInsContext,
+         char *                     ParamName,
+         BOOL *                     pBool
+    )
+{
+    UNREFERENCED_PARAMETER(hInsContext);
+
+    if (strcmp(ParamName, "Enable") == 0)
+    {
+#ifdef RDK_ONEWIFI
+        int ret = ANSC_STATUS_FAILURE;
+        parameterValStruct_t    **valStructs = NULL;
+        char *dstComponent = "eRT.com.cisco.spvtg.ccsp.wifi";
+        char *dstPath = "/com/cisco/spvtg/ccsp/wifi";
+        char *paramNames[]={"Device.WiFi.WPA3_Personal_Compatibility"};
+        int  valNum = 0;
+        errno_t rc = -1;
+        int ind = -1;
+
+        ret = CcspBaseIf_getParameterValues(
+               bus_handle,
+               dstComponent,
+               dstPath,
+               paramNames,
+               1,
+               &valNum,
+               &valStructs);
+
+        if (CCSP_Message_Bus_OK != ret)
+        {
+            CcspTraceError(("%s CcspBaseIf_getParameterValues %s error %d\n",__FUNCTION__,paramNames[0],ret));
+            free_parameterValStruct_t(bus_handle, valNum, valStructs);
+            *pBool = FALSE;
+            return FALSE;
+        }
+
+        CcspTraceInfo(("valStructs[0]->parameterValue = %s\n",valStructs[0]->parameterValue));
+        rc = strcmp_s("true",strlen("true"),valStructs[0]->parameterValue,&ind);
+        ERR_CHK(rc);
+
+        if ((ind == 0) && (rc == EOK))
+        {
+            free_parameterValStruct_t(bus_handle, valNum, valStructs);
+            *pBool = TRUE;
+            return TRUE;
+        }
+        else
+        {
+            free_parameterValStruct_t(bus_handle, valNum, valStructs);
+            *pBool = FALSE;
+            return FALSE;
+        }
+#else
+        *pBool = FALSE;
+        return FALSE;
+#endif
+    }
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        WPA3_Personal_Compatibility_RFC_SetParamBoolValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                BOOL                        bValue
+            );
+
+    description:
+
+        This function is called to set BOOL parameter value for
+		WPA3 Personal Compatibility RFC;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                BOOL                        bValue
+                The updated BOOL value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+
+BOOL
+WPA3_Personal_Compatibility_RFC_SetParamBoolValue
+    (
+         ANSC_HANDLE                 hInsContext,
+         char*                       ParamName,
+         BOOL                        bValue
+    )
+{
+    UNREFERENCED_PARAMETER(hInsContext);
+
+    if (strcmp(ParamName, "Enable") == 0) {
+#ifdef RDK_ONEWIFI
+        parameterValStruct_t pVal[1];
+        char                 paramName[256] = "Device.WiFi.WPA3_Personal_Compatibility";
+        char                 compName[256]  = "eRT.com.cisco.spvtg.ccsp.wifi";
+        char                 dbusPath[256]  = "/com/cisco/spvtg/ccsp/wifi";
+        char*                faultParam     = NULL;
+        int                  ret            = 0;
+        CCSP_MESSAGE_BUS_INFO *bus_info               = (CCSP_MESSAGE_BUS_INFO *)bus_handle;
+        pVal[0].parameterName  = paramName;
+        pVal[0].parameterValue = bValue ? "true" : "false";
+        pVal[0].type           = ccsp_boolean;
+
+        ret = CcspBaseIf_setParameterValues(
+               bus_handle,
+               compName,
+               dbusPath,
+               0,
+               0,
+               pVal,
+               1,
+               TRUE,
+               &faultParam
+              );
+
+        if (ret != CCSP_SUCCESS)
+        {
+            CcspTraceError(("%s - %d - Failed to notify WiFi component - Error [%s]\n", __FUNCTION__, __LINE__, faultParam));
+            bus_info->freefunc(faultParam);
+            return FALSE;
+        }
+        CcspTraceInfo(("Successfully set WPA3_Personal_Compatibility RFC\n"));
+        return TRUE;
+#else
+        CcspTraceInfo(("[%s] set WPA3 COMPAT RFC Value [%s]\n",__FUNCTION__, (bValue ? "TRUE" : "FALSE")));
+        return FALSE;
+#endif
+    }
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
         Feature_SetParamIntValue
             (
                 ANSC_HANDLE                 hInsContext,
