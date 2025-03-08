@@ -15624,7 +15624,7 @@ Xconf_SetParamBoolValue
 
                     status = v_secure_system("/etc/%s &", acFwDwldScriptName);
 
-                    CcspTraceInfo(("%s-%d Xconf firmware download script:%s %s\n",(status == 0) ? "sucessfully started" : "failed to start"));  
+                    CcspTraceInfo(("Xconf firmware download script:%s \n",(status == 0) ? "sucessfully started" : "failed to start"));
 		}
 #else
 #if defined(INTEL_PUMA7) || defined(_COSA_BCM_ARM_) || defined(_COSA_QCA_ARM_)
