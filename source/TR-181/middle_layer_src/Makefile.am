@@ -58,7 +58,6 @@ libCcspPandM_middle_layer_src_la_SOURCES = \
     cosa_ethernet_internal.c \
     cosa_firewall_dml.c \
     cosa_firewall_internal.c \
-    cosa_GRE_dml.c \
     cosa_hosts_internal.c \
     cosa_ip_dml.c \
     cosa_ip_internal.c \
@@ -99,8 +98,6 @@ libCcspPandM_middle_layer_src_la_SOURCES = \
     cosa_x_rdkcentral_com_videoservice_dml.c \
     cosa_x_rdkcentral_com_xpc_dml.c \
     cosa_x_rdkcentral_com_xpc_internal.c \
-    hotspotdoc.c \
-    hotspot_helpers.c \
     parodus_interface.c \
     plugin_main.c \
     plugin_main_apis.c \
@@ -111,6 +108,13 @@ libCcspPandM_middle_layer_src_la_SOURCES = \
     webui_webconfig_dml.c \
     cosa_x_rdk_features_dml.c \
     cosa_x_rdk_features_internal.c 
+
+if FEATURE_HOTSPOT_SUPPORT
+libCcspPandM_middle_layer_src_la_SOURCES += \
+    cosa_GRE_dml.c \
+    hotspotdoc.c \
+    hotspot_helpers.c
+endif
 
 if !FEATURE_RESOURCE_OPTIMIZATION
 libCcspPandM_middle_layer_src_la_SOURCES += \
