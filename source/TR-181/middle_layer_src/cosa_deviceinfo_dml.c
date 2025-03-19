@@ -15546,6 +15546,12 @@ Xconf_GetParamBoolValue
 		*pBool = FALSE;
 		return TRUE;
 	}
+
+        if (strcmp(ParamName, "xconfCheckNowReboot") == 0)
+        {
+                *pBool = FALSE;
+                return TRUE;
+        }
 	return FALSE;
 
 }
@@ -15708,7 +15714,7 @@ Xconf_SetParamBoolValue
     UNREFERENCED_PARAMETER(hInsContext);
     int status = 0;
     /* check the parameter name and set the corresponding value */
-    if (strcmp(ParamName, "xconfCheckNow") == 0)
+    if ((strcmp(ParamName, "xconfCheckNow") == 0) || (strcmp(ParamName, "xconfCheckNowReboot") == 0))
     {
         AnscTraceWarning(("Triggering firmware download check from TR181\n"));
         if( TRUE == bValue )
@@ -15832,43 +15838,83 @@ Xconf_SetParamBoolValue
 #ifdef _CBR_PRODUCT_REQ_
             if(0 == v_secure_system("pidof cbr_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof cbr_firmwareDwnld.sh `");
-                       }
+                        }
+                        if((strcmp(ParamName, "xconfCheckNow") == 0)) {
                            status = v_secure_system("/etc/cbr_firmwareDwnld.sh &");
+                        }
+                        else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                           status = v_secure_system("/etc/cbr_firmwareDwnld.sh 7 1 &");
+                        }
 #elif defined(_SR213_PRODUCT_REQ_)
             if(0 == v_secure_system("pidof sr213_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof sr213_firmwareDwnld.sh `");
                        }
-                       status = v_secure_system("/etc/sr213_firmwareDwnld.sh &");
+                       if((strcmp(ParamName, "xconfCheckNow") == 0)) {
+                           status = v_secure_system("/etc/sr213_firmwareDwnld.sh &");
+                       }
+                       else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                           status = v_secure_system("/etc/sr213_firmwareDwnld.sh 7 1 &");
+                       }
 #elif defined(_SE501_PRODUCT_REQ_)
-                        if(0 == v_secure_system("pidof se501_firmwareDwnld.sh"))  {
+                       if(0 == v_secure_system("pidof se501_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof se501_firmwareDwnld.sh `");
                        }
+                       if((strcmp(ParamName, "xconfCheckNow") == 0)) {
                            status = v_secure_system("/etc/se501_firmwareDwnld.sh &");
+                       }
+                       else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                           status = v_secure_system("/etc/se501_firmwareDwnld.sh 7 1 &");
+                       }
 #elif defined(_WNXL11BWL_PRODUCT_REQ_)
-                        if(0 == v_secure_system("pidof wnxl11bwl_firmwareDwnld.sh"))  {
+                       if(0 == v_secure_system("pidof wnxl11bwl_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof wnxl11bwl_firmwareDwnld.sh `");
                        }
+                       if((strcmp(ParamName, "xconfCheckNow") == 0)) {
                            status = v_secure_system("/etc/wnxl11bwl_firmwareDwnld.sh &");
+                       }
+                       else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                           status = v_secure_system("/etc/wnxl11bwl_firmwareDwnld.sh 7 1 &");
+                       }
 #elif defined(_XER5_PRODUCT_REQ_)
-			if(0 == v_secure_system("pidof xer5_firmwareDwnld.sh"))  {
+                       if(0 == v_secure_system("pidof xer5_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof xer5_firmwareDwnld.sh `");
                        }
+                       if((strcmp(ParamName, "xconfCheckNow") == 0)) {
                            status = v_secure_system("/etc/xer5_firmwareDwnld.sh &");
+                       }
+                       else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                           status = v_secure_system("/etc/xer5_firmwareDwnld.sh 7 1 &");
+                       }
 #elif defined(_SR300_PRODUCT_REQ_)
-                        if(0 == v_secure_system("pidof sr300_firmwareDwnld.sh"))  {
+                       if(0 == v_secure_system("pidof sr300_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof sr300_firmwareDwnld.sh `");
                        }
+                       if((strcmp(ParamName, "xconfCheckNow") == 0)) {
                            status = v_secure_system("/etc/sr300_firmwareDwnld.sh &");
+                       }
+                       else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                           status = v_secure_system("/etc/sr300_firmwareDwnld.sh 7 1 &");
+                       }
 #elif defined(_HUB4_PRODUCT_REQ_)
-                        if(0 == v_secure_system("pidof hub4_firmwareDwnld.sh"))  {
+                       if(0 == v_secure_system("pidof hub4_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof hub4_firmwareDwnld.sh `");
                        }
+                       if((strcmp(ParamName, "xconfCheckNow") == 0)) {
                            status = v_secure_system("/etc/hub4_firmwareDwnld.sh &");
+                       }
+                       else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                           status = v_secure_system("/etc/hub4_firmwareDwnld.sh 7 1 &");
+                       }
 #else
                 if(0 == v_secure_system("pidof xb6_firmwareDwnld.sh"))  {
                     v_secure_system ("kill -9 `pidof xb6_firmwareDwnld.sh `");
                 }
-                status = v_secure_system("/etc/xb6_firmwareDwnld.sh &");
+                if((strcmp(ParamName, "xconfCheckNow") == 0)) {
+                    status = v_secure_system("/etc/xb6_firmwareDwnld.sh &");
+                }
+                else if((strcmp(ParamName, "xconfCheckNowReboot") == 0)) {
+                    status = v_secure_system("/etc/xb6_firmwareDwnld.sh 7 1 &");
+                }
 #endif
 #elif defined(_COSA_BCM_MIPS_)
                 if(0 == v_secure_system("pidof xf3_firmwareDwnld.sh"))  {
