@@ -69,8 +69,6 @@ static void get_parodus_url(char **url);
 void initparodusTask();
 void Send_Notification_Task(char* delay, char* startTime, char* download_status, char* status, char *system_ready_time, char * priority,  char *current_fw_ver, char *download_fw_ver);
 void* sendNotification(void* buff);
-static void waitForEthAgentComponentReady();
-static void checkComponentHealthStatus(char * compName, char * dbusPath, char *status, int *retStatus);
 static int check_ethernet_wan_status();
 char *get_firmware_download_start_time();
 void set_firmware_download_start_time(char *start_time);
@@ -113,139 +111,18 @@ static void get_parodus_url(char **url)
     CcspTraceDebug(("parodus url formed is %s\n", *url));
 }
 
-static void waitForEthAgentComponentReady()
-{
-    char status[STATUS_SIZE] = {'\0'};
-    int count = 0;
-    int ret = -1;
-    while(1)
-    {
-        checkComponentHealthStatus(RDKB_ETHAGENT_COMPONENT_NAME, RDKB_ETHAGENT_DBUS_PATH, status,&ret);
-        if(ret == CCSP_SUCCESS && (strcmp(status, "Green") == 0))
-        {
-            CcspTraceInfo(("%s component health is %s, continue\n", RDKB_ETHAGENT_COMPONENT_NAME, status));
-            break;
-        }
-        else
-        {
-            count++;
-            if(count > 60)
-            {
-                CcspTraceError(("%s component Health check failed (ret:%d), continue\n",RDKB_ETHAGENT_COMPONENT_NAME, ret));
-                break;
-            }
-            if(count%5 == 0)
-            {
-                CcspTraceError(("%s component Health, ret:%d, waiting\n", RDKB_ETHAGENT_COMPONENT_NAME, ret));
-            }
-            sleep(5);
-        }
-    }
-}
-
-static void checkComponentHealthStatus(char * compName, char * dbusPath, char *status, int *retStatus)
-{
-	int ret = 0, val_size = 0;
-	parameterValStruct_t **parameterval = NULL;
-	char *parameterNames[1] = {};
-	char tmp[MAX_PARAMETERNAME_LEN];
-	char str[MAX_PARAMETERNAME_LEN/2];
-	char l_Subsystem[MAX_PARAMETERNAME_LEN/2] = { 0 };
-	errno_t  rc = -1;
-
-	rc = sprintf_s(tmp, sizeof(tmp),"%s.Health",compName);
-	if(rc < EOK)
-	{
-		ERR_CHK(rc);
-		return ;
-	}
-	parameterNames[0] = tmp;
-
-	strncpy(l_Subsystem, "eRT.",sizeof(l_Subsystem));
-	rc = sprintf_s(str, sizeof(str), "%s%s", l_Subsystem, compName);
-	if(rc < EOK) ERR_CHK(rc);
-	CcspTraceDebug(("str is:%s\n", str));
-
-	ret = CcspBaseIf_getParameterValues(bus_handle, str, dbusPath,  parameterNames, 1, &val_size, &parameterval);
-	CcspTraceDebug(("ret = %d val_size = %d\n",ret,val_size));
-	if(ret == CCSP_SUCCESS)
-	{
-		CcspTraceDebug(("parameterval[0]->parameterName : %s parameterval[0]->parameterValue : %s\n",parameterval[0]->parameterName,parameterval[0]->parameterValue));
-		rc = STRCPY_S_NOCLOBBER(status, STATUS_SIZE, parameterval[0]->parameterValue);
-		if(rc != EOK)
-		{
-			ERR_CHK(rc);
-		}
-		CcspTraceDebug(("status of component:%s\n", status));
-	}
-	free_parameterValStruct_t (bus_handle, val_size, parameterval);
-
-	*retStatus = ret;
-}
-
 static int check_ethernet_wan_status()
 {
-    int ret = -1, size =0, val_size =0;
-    char compName[MAX_PARAMETERNAME_LEN/2] = { '\0' };
-    char dbusPath[MAX_PARAMETERNAME_LEN/2] = { '\0' };
-    parameterValStruct_t **parameterval = NULL;
-    char *getList[] = {ETH_WAN_STATUS_PARAM};
-    componentStruct_t **        ppComponents = NULL;
-    char dst_pathname_cr[256] = {0};
-    char isEthEnabled[64]={'\0'};
-    errno_t rc  = -1;
-    
-    if(0 == syscfg_init())
-    {
-        if( 0 == syscfg_get( NULL, "eth_wan_enabled", isEthEnabled, sizeof(isEthEnabled)) && (isEthEnabled[0] != '\0' && strncmp(isEthEnabled, "true", strlen("true")) == 0))
-        {
-            CcspTraceInfo(("Ethernet WAN is enabled\n"));
-            ret = CCSP_SUCCESS;
-        }
-    }
-    else
-    {
-        waitForEthAgentComponentReady();
-        rc = sprintf_s(dst_pathname_cr, sizeof(dst_pathname_cr),"eRT.%s", CCSP_DBUS_INTERFACE_CR);
-        if(rc < EOK)
-        {
-          ERR_CHK(rc);
-        }
-        ret = CcspBaseIf_discComponentSupportingNamespace(bus_handle, dst_pathname_cr, ETH_WAN_STATUS_PARAM, "", &ppComponents, &size);
-        if ( ret == CCSP_SUCCESS && size >= 1)
-        {
-            strncpy(compName, ppComponents[0]->componentName, sizeof(compName)-1);
-            strncpy(dbusPath, ppComponents[0]->dbusPath, sizeof(compName)-1);
-        }
-        else
-        {
-            CcspTraceError(("Failed to get component for %s ret: %d\n",ETH_WAN_STATUS_PARAM,ret));
-        }
-        free_componentStruct_t(bus_handle, size, ppComponents);
+    int ret = -1;
+    char isEthEnabled[8];
 
-        if(strlen(compName) != 0 && strlen(dbusPath) != 0)
-        {
-            ret = CcspBaseIf_getParameterValues(bus_handle, compName, dbusPath, getList, 1, &val_size, &parameterval);
-            if(ret == CCSP_SUCCESS && val_size > 0)
-            {
-                if(parameterval[0]->parameterValue != NULL && strncmp(parameterval[0]->parameterValue, "true", strlen("true")) == 0)
-                {
-                    CcspTraceInfo(("Ethernet WAN is enabled\n"));
-                    ret = CCSP_SUCCESS;
-                }
-                else
-                {
-                    CcspTraceInfo(("Ethernet WAN is disabled\n"));
-                    ret = CCSP_FAILURE;
-                }
-            }
-            else
-            {
-                CcspTraceError(("Failed to get values for %s ret: %d\n",getList[0],ret));
-            }
-            free_parameterValStruct_t(bus_handle, val_size, parameterval);
-        }
+    if ((syscfg_get(NULL, "eth_wan_enabled", isEthEnabled, sizeof(isEthEnabled)) == 0) &&
+        (strcmp(isEthEnabled, "true") == 0))
+    {
+        CcspTraceInfo(("Ethernet WAN is enabled\n"));
+        ret = CCSP_SUCCESS;
     }
+
     return ret;
 }
 
