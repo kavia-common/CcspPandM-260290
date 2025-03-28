@@ -1891,6 +1891,13 @@ void* restoreAllDBs(void* arg)
         v_secure_system("touch /nvram/brcm_wifi_factory_reset"); 
 #endif
 
+#if  defined (_XB10_PRODUCT_REQ_)
+     v_secure_system("rm -f /nvram/ethwan_interface"); 
+     v_secure_system("rm -f /nvram/ETHWAN_ENABLE"); 
+     v_secure_system("syscfg set selected_wan_mode 2");
+     v_secure_system("syscfg commit");
+#endif     
+
 #if defined (_WNXL11BWL_PRODUCT_REQ_) || defined (_SE501_PRODUCT_REQ_) || defined (_SCER11BEL_PRODUCT_REQ_)
   /* wipe out all user data including any debug flags which could produce lot of data.  without invalidate flash memory, /nvram/secure end up corrupting if using rm -rf *. */
 //        v_secure_system("sync; find /nvram /nvram2 /data -mindepth 1 | grep -vE \"Q[[:xdigit:]]{8}$\" | xargs rm -r; sync");  /* remove all files from user directory */
