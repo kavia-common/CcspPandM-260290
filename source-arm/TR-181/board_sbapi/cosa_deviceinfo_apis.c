@@ -101,7 +101,10 @@
 
 #define DEVICE_PROPERTIES    "/etc/device.properties"
 #define PARTNERS_INFO_FILE              "/nvram/partners_defaults.json"
-#define BOOTSTRAP_INFO_FILE		"/nvram/bootstrap.json"
+#define BOOTSTRAP_INFO_FILE		"/opt/secure/bootstrap.json"
+#define BOOTSTRAP_INFO_FILE_BACKUP      "/nvram/bootstrap.json"
+#define CLEAR_TRACK_FILE                "/nvram/ClearUnencryptedData_flags"
+#define NVRAM_BOOTSTRAP_CLEARED     (1 << 0)
 #define RFC_STORE_FILE       "/opt/secure/RFC/tr181store.json"
 #define CUSTOM_DATA_MODEL_ENABLED "custom_data_model_enabled"
 #define SYSTEMD "systemd"
@@ -4265,6 +4268,19 @@ ANSC_STATUS UpdateJsonParam
 					 cJsonOut = cJSON_Print(json);
 					 CcspTraceWarning(( "Updated json content is %s\n", cJsonOut));
 					 configUpdateStatus = writeToJson(cJsonOut, BOOTSTRAP_INFO_FILE);
+                                         unsigned int flags = 0;
+                                         FILE *fp = fopen(CLEAR_TRACK_FILE, "r");
+                                         if (fp)
+                                         {
+                                             fscanf(fp, "%u", &flags);
+                                             fclose(fp);
+                                         }
+
+                                         if ((flags & NVRAM_BOOTSTRAP_CLEARED) == 0)
+                                         {
+                                             CcspTraceWarning(("%s: Updating %s\n", __FUNCTION__, BOOTSTRAP_INFO_FILE_BACKUP));
+                                             writeToJson(cJsonOut, BOOTSTRAP_INFO_FILE_BACKUP);
+                                         }
                                          free(cJsonOut);
 					 if ( !configUpdateStatus)
 					 {

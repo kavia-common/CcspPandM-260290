@@ -1971,6 +1971,21 @@
                             </parameters>
                         </object>
 <?endif?>
+               <object>
+               <name>SecureDB</name>
+               <objectType>object</objectType>
+               <functions>
+                    <func_SetParamStringValue>SecureDB_SetParamStringValue</func_SetParamStringValue>
+               </functions>
+                   <parameters>
+                      <parameter>
+                          <name>ClearUnencryptedData</name>
+                          <type>string(64)</type>
+                          <syntax>string</syntax>
+                          <writable>true</writable>
+                      </parameter>
+                   </parameters>
+               </object>
                       <object>
                           <name>ImageHealthChecker</name>
                           <objectType>object</objectType>

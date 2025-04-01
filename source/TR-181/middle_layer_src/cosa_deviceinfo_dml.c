@@ -131,6 +131,10 @@ BOOL CMRt_Isltn_Enable(BOOL status);
 
 #define MAX_ALLOWABLE_STRING_LEN  256
 
+#define BOOTSTRAP_INFO_FILE_BACKUP "/nvram/bootstrap.json"
+#define CLEAR_TRACK_FILE "/nvram/ClearUnencryptedData_flags"
+#define NVRAM_BOOTSTRAP_CLEARED (1 << 0)
+
 #define MAX_T2_VER_LEN 16
 
 #define IS_UPDATE_ALLOWED_IN_DM(paramName, requestorStr) ({                                                                                       \
@@ -2775,6 +2779,97 @@ WiFi_Telemetry_GetParamStringValue
 
 
     return -1;
+}
+
+/***********************************************************************
+
+ APIs for Object:
+
+   .X_RDKCENTRAL-COM_RFC.Feature.SecureDB
+
+    * SecureDB_SetParamStringValue
+***********************************************************************/
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype
+
+        BOOL
+        SecureDB_SetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       pValue
+    );
+
+    description:
+
+        This function is called to set string parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                char*                        pValue
+                The buffer of returned BOOL value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+
+BOOL
+SecureDB_SetParamStringValue
+(
+    ANSC_HANDLE                 hInsContext,
+    char*                       ParamName,
+    char*                       pValue
+)
+{
+    UNREFERENCED_PARAMETER(hInsContext);
+
+    if (strcmp(ParamName, "ClearUnencryptedData") == 0)
+    {
+      if (pValue && strstr(pValue, "bootstrap"))
+      {
+            unsigned int flags = 0;
+            FILE *fp = fopen(CLEAR_TRACK_FILE, "r");
+
+            if (fp)
+            {
+                fscanf(fp, "%u", &flags);
+                fclose(fp);
+            }
+
+            if ((flags & NVRAM_BOOTSTRAP_CLEARED) != 0)
+            {
+                CcspTraceInfo(("bootstrap.json already cleared, skipping\n"));
+                return TRUE;
+            }
+
+            v_secure_system("rm -rf %s", BOOTSTRAP_INFO_FILE_BACKUP);
+            CcspTraceInfo(("Successfully removed bootstrap.json from nvram\n"));
+            flags |= NVRAM_BOOTSTRAP_CLEARED;
+
+            fp = fopen(CLEAR_TRACK_FILE, "w");
+            if (fp)
+            {
+                fprintf(fp, "%u\n", flags);
+                fclose(fp);
+                CcspTraceInfo(("Updated ClearUnencryptedData_flags with NVRAM_BOOTSTRAP_CLEARED bit\n"));
+            }
+            else
+            {
+                CcspTraceError(("Failed to open ClearUnencryptedData_flags for writing\n"));
+            }
+
+            return TRUE;
+      }
+    }
+
+    return FALSE;
 }
 
 /***********************************************************************

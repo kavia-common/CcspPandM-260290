@@ -76,7 +76,7 @@
 #include "safec_lib_common.h"
 
 #define PARTNERS_INFO_FILE              "/nvram/partners_defaults.json"
-#define BOOTSTRAP_INFO_FILE             "/nvram/bootstrap.json"
+#define BOOTSTRAP_INFO_FILE             "/opt/secure/bootstrap.json"
 #define MAX_COSATIMEOFFSET_SIZE   256
 
 ANSC_STATUS
@@ -1131,7 +1131,7 @@ void FillPartnerIDNTPJournal
                 }
 }
 
-//Get the UpdateSource info from /nvram/bootstrap.json. This is needed to know for override precedence rules in set handlers
+//Get the UpdateSource info from /opt/secure/bootstrap.json. This is needed to know for override precedence rules in set handlers
 ANSC_STATUS
 CosaNTPInitJournal
     (
