@@ -363,7 +363,7 @@ CosaUtilGetLowerLayers
                         ulEntryInstanceNum++;
                         continue;
                     }
-                    if ( AnscEqualString(ucEntryNameValue, (char*)pKeyword, TRUE ) )
+                    if (strcmp(ucEntryNameValue, (char*)pKeyword) == 0)
                     {
                         rc = sprintf_s(ucEntryFullPath, sizeof(ucEntryFullPath),"Device.Ethernet.Interface.%lu",ulEntryInstanceNum);
                         if(rc < EOK)
@@ -392,7 +392,7 @@ CosaUtilGetLowerLayers
                             ulEntryInstanceNum++;
                             continue;
                         }
-                        if ( AnscEqualString(ucEntryNameValue, "false", TRUE ) )
+                        if (strcmp(ucEntryNameValue, "false") == 0)
 			     break;
 #endif
                         pMatchedLowerLayer =  (PUCHAR)AnscCloneString(ucEntryFullPath);
