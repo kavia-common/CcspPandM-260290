@@ -471,6 +471,12 @@ static int _get_log(PCOSA_DML_DIAGNOSTICS_ENTRY *ppEntry, char *path, char *user
         v_secure_system("cat %s/%s >> " MERGED_LOG_FILE, path, result->d_name);
     }
 
+    closedir(dir);
+
+    /* Checks whether MERGED_LOG_FILE exists or not.If it does not exist, it exits from the function.*/
+    if(access(MERGED_LOG_FILE, F_OK) != 0)
+        return 0;
+
     gethostname(HOSTNAME, sizeof(HOSTNAME));
 
     /* Sort the logs in descending order of timestamp*/
@@ -479,8 +485,6 @@ static int _get_log(PCOSA_DML_DIAGNOSTICS_ENTRY *ppEntry, char *path, char *user
     fd = fopen(SORT_MERGE_LOG_FILE, "r");
     _getLogInfo(fd, &entry, &count, user);
     fclose(fd);
-
-    closedir(dir);
 
     v_secure_system("rm -f " MERGED_LOG_FILE" "SORT_MERGE_LOG_FILE);
 
