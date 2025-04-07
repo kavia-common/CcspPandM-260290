@@ -6,6 +6,10 @@
 #include "cosa_common_util.h"
 #include "cosa_drg_common.h"
 
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
+
 #define RG_CM_COMMUNICATION_BEGIN "172.31"
 
 extern rbusHandle_t handle;
@@ -944,7 +948,12 @@ void processManageWifiData(backupLanconfig_t * pLanConfig, char cFlag, pErr pErr
         else
             strncpy(aLanSubnetMask, pLanConfig->aLanSubnetMask, (sizeof(aLanSubnetMask)-1));
         CcspTraceInfo(("%s:%d Updating the IP, bridge:%s, IP:%s and subnetMask:%s\n",__FUNCTION__,__LINE__,sManageWiFiInfo.aBridgeName,aLanIpAddress, aLanSubnetMask));
+#ifdef CORE_NET_LIB
+        interface_up(sManageWiFiInfo.aBridgeName);
+        if (0 != addr_add_va_arg("%s/%s dev %s",aLanIpAddress, aLanSubnetMask,sManageWiFiInfo.aBridgeName))
+#else
         if (0 != v_secure_system("ifconfig %s %s netmask %s up",sManageWiFiInfo.aBridgeName,aLanIpAddress, aLanSubnetMask))
+#endif /* CORE_NET_LIB */
         {
             CcspTraceError(("%s:%d, Failed to udpate the IP and subnetmask\n",__FUNCTION__,__LINE__));
             snprintf(pErrRetVal->ErrorMsg, BUFF_LEN_128,"Failed to update the IP and SubnetMask\n");

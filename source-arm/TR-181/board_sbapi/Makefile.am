@@ -101,3 +101,7 @@ libCcspPandM_board_sbapi_la_SOURCES +=  \
 endif
 
 libCcspPandM_board_sbapi_la_LDFLAGS = -lccsp_common -ltime_conversion -lwebconfig_framework -lmsgpackc -lHotspotApi -lrdkconfig
+
+if CORE_NET_LIB_FEATURE_SUPPORT
+libCcspPandM_board_sbapi_la_LDFLAGS += -lnet
+endif

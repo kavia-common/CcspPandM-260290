@@ -89,6 +89,10 @@ extern ANSC_HANDLE bus_handle;
 #include "ccsp_psm_helper.h"
 #include "cosa_common_util.h"
 
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
+
 #if defined(_COSA_BCM_MIPS_) || defined(_ENABLE_DSL_SUPPORT_)
 #define INTERFACE "erouter0"
 #else
@@ -278,6 +282,21 @@ static int _is_in_linux_bridge(char * if_name, char * br_name)
     char buf[256];
     FILE *fp;
 
+#ifdef CORE_NET_LIB
+    struct bridge_info bridge;
+    int ret = 0;
+    int i = 0;
+
+    bridge_get_info(br_name, &bridge);
+    for (i = 0; i < bridge.slave_count; i++) {
+        if (strstr(bridge.slave_name[i], if_name)) {
+            ret = 1;
+            break;
+        }
+    }
+    bridge_free_info(&bridge);
+    return ret;
+#else
     fp = v_secure_popen("r", "brctl show %s|grep %s", br_name, if_name);
     _get_shell_output(fp, buf, sizeof(buf));
 
@@ -285,7 +304,7 @@ static int _is_in_linux_bridge(char * if_name, char * br_name)
         return 1;
     else
         return 0;
-    
+#endif /* CORE_NET_LIB */
 }
 #endif
 
@@ -3350,13 +3369,25 @@ static int _invoke_ip_cmd(char * cmd, PCOSA_DML_IP_V6ADDR p_old, PCOSA_DML_IP_V6
             valid_lft = _datetime_to_secs(p_new->ValidLifetime);
 
         if (!valid_lft && !prefered_lft)
+#ifdef CORE_NET_LIB
+            addr_add_va_arg("-6 %s dev %s", buf, ifname);
+#else
             v_secure_system("ip -6 addr add %s dev %s", buf, ifname);
+#endif /* CORE_NET_LIB */
         else if (valid_lft && prefered_lft)
+#ifdef CORE_NET_LIB
+            addr_add_va_arg("-6 %s dev %s valid_lft %d preferred_lft %d", buf, ifname, valid_lft, prefered_lft);
+#else
             v_secure_system("ip -6 addr add %s dev %s valid_lft %d preferred_lft %d", buf, ifname, valid_lft, prefered_lft);
+#endif /* CORE_NET_LIB */
         else
         {
             /*if only has one lft, we can only use prefered_lft, cause valid_lft should be bigger*/
+#ifdef CORE_NET_LIB
+            addr_add_va_arg("-6 %s dev %s preferred_lft %d", buf, ifname, prefered_lft);
+#else
             v_secure_system("ip -6 addr add %s dev %s preferred_lft %d", buf, ifname, prefered_lft);
+#endif /* CORE_NET_LIB */
         }
     }
     else if (!strcmp(cmd, "del"))
@@ -3378,8 +3409,11 @@ static int _invoke_ip_cmd(char * cmd, PCOSA_DML_IP_V6ADDR p_old, PCOSA_DML_IP_V6
         inet_pton(AF_INET6, (char *)p_old->IP6Address, &addr);
         inet_ntop(AF_INET6, &addr, buf, sizeof(buf));
         snprintf(buf+strlen(buf), sizeof(buf)-strlen(buf),  "/%d", pref_len);
-
+#ifdef CORE_NET_LIB
+        addr_delete_va_arg("-6 %s dev %s", buf, ifname);
+#else
         v_secure_system("ip -6 addr del %s dev %s", buf, ifname);
+#endif /* CORE_NET_LIB */
     }
     else if (!strcmp(cmd, "modify"))
     {

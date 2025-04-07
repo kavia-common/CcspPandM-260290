@@ -109,6 +109,10 @@
 #include "ccsp_psm_helper.h"
 #include <rbus/rbus.h>
 
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
+
 extern ULONG g_currentBsUpdate;
 extern char g_currentParamFullName[512];
 extern ANSC_HANDLE bus_handle;
@@ -10820,7 +10824,11 @@ Feature_SetParamBoolValue
 		   {
 			   v_secure_system("rm /nvram/output.json");
 		   }
+#ifdef CORE_NET_LIB
+           interface_down("brlan0:0");
+#else
            v_secure_system("ifconfig brlan0:0 down");
+#endif /* CORE_NET_LIB */
        }
        return TRUE;
     }
@@ -10921,10 +10929,17 @@ BOOL CMRt_Isltn_Enable(BOOL status)
 	     if(strlen(p_v6addr[i].v6addr))
              {		     
 	        _write_sysctl_file("/proc/sys/net/ipv6/conf/wan0/accept_ra_table", 1024);
+#ifdef CORE_NET_LIB
+	        rule_add_va_arg("-6 from %s lookup cmwan", p_v6addr[i].v6addr);
+	        rule_add("-6 from all oif wan0 table cmwan");
+	        route_delete("-6 default dev wan0");
+	        v_secure_system( "touch /tmp/wan0_configured ");
+#else
 	        v_secure_system( "ip -6 rule add from %s lookup cmwan && "
                                  "ip -6 rule add from all oif wan0 table cmwan && "
                                  "ip -6 route del default dev wan0 && "
                                  "touch /tmp/wan0_configured ",p_v6addr[i].v6addr);
+#endif /* CORE_NET_LIB */
 	     }
 	     else
 	     {
@@ -10957,11 +10972,19 @@ BOOL CMRt_Isltn_Enable(BOOL status)
 	{
            CcspTraceError(("CM Route Isolation Enable failed for wan0,Reset tables and rules\n"));		
 	   _write_sysctl_file("/proc/sys/net/ipv6/conf/wan0/accept_ra_table", 254);
+#ifdef CORE_NET_LIB
+           rule_delete("-6 lookup cmwan");
+           rule_delete("-6 from all oif wan0 lookup cmwan");
+           route_delete("-6 default dev wan0 table cmwan");
+           v_secure_system("sysevent set wan-stop && "
+                           "sysevent set wan-start ");
+#else
            v_secure_system("ip -6 rule del lookup cmwan && "
 			   "ip -6 rule del from all oif wan0 lookup cmwan && "
                            "ip -6 route del default dev wan0 table cmwan && "
                            "sysevent set wan-stop && "
                            "sysevent set wan-start ");
+#endif /* CORE_NET_LIB */
 	   return FALSE;
 	 }
 	 else

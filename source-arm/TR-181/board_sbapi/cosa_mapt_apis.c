@@ -92,6 +92,10 @@
 #if defined(WAN_MANAGER_UNIFICATION_ENABLED)
 #include "ipc_msg.h"
 #endif
+
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
 /*
  * Macro definitions
  */
@@ -331,32 +335,50 @@ CosaDmlMaptApplyConfig
        return STATUS_FAILURE;
   }
   MAPT_LOG_INFO("Nat46 module loaded and configured successfully.");
-
+#ifdef CORE_NET_LIB
+  if ( interface_up(MAPT_INTERFACE) )
+#else
   if ( v_secure_system("ip link set %s up", MAPT_INTERFACE) )
+#endif /* CORE_NET_LIB */
   {
        MAPT_LOG_ERROR("Failed to set %s link up!", MAPT_INTERFACE);
        return STATUS_FAILURE;
   }
-
+#ifdef CORE_NET_LIB
+  if ( route_delete("default") )
+#else
   if ( v_secure_system("ip route del default") )
+#endif /* CORE_NET_LIB */
   {
        MAPT_LOG_WARNING("Failed to delete default route!");
   }
-
+#ifdef CORE_NET_LIB
+  route_delete_va_arg("default dev %s", MAPT_INTERFACE);
+  if ( route_add_va_arg("default dev %s mtu %s", MAPT_INTERFACE , MAPT_V4_MTU_SIZE) )
+#else
   if ( v_secure_system("ip ro rep default dev %s mtu %s", MAPT_INTERFACE , MAPT_V4_MTU_SIZE) )
+#endif /* CORE_NET_LIB */
   {
        MAPT_LOG_ERROR("Failed to set %s as default route!", MAPT_INTERFACE);
        return STATUS_FAILURE;
   }
-
+#ifdef CORE_NET_LIB
+  if ( interface_set_mtu(MAPT_INTERFACE, MAPT_MTU_SIZE) )
+#else
   if ( v_secure_system("ip link set dev %s mtu %s", MAPT_INTERFACE, MAPT_MTU_SIZE) )
+#endif /* CORE_NET_LIB */
   {
        MAPT_LOG_ERROR("Failed to set mtu %s on %s!", MAPT_MTU_SIZE, MAPT_INTERFACE);
        return STATUS_FAILURE;
   }
-
+#ifdef CORE_NET_LIB
+  libnet_status err = route_add_va_arg("-6 %s dev %s metric 256 mtu %s",
+                        g_stMaptData.IPv6AddrString, MAPT_INTERFACE, MAPT_MTU_SIZE);
+  if ( err )
+#else
   if ( v_secure_system("ip -6 route add %s dev %s metric 256 mtu %s",
                         g_stMaptData.IPv6AddrString, MAPT_INTERFACE, MAPT_MTU_SIZE) )
+#endif /* CORE_NET_LIB */
   {
        MAPT_LOG_ERROR("Failed to add %s route on %s!",
                        g_stMaptData.IPv6AddrString, MAPT_INTERFACE);
@@ -1192,7 +1214,11 @@ CosaDmlMaptResetConfig
   {
        if ( fgets(outBuf, BUFLEN_64, fd) && strstr(outBuf, MAPT_INTERFACE) )
        {
+#ifdef CORE_NET_LIB
+            route_delete("default");
+#else
             v_secure_system("ip route del default");
+#endif /* CORE_NET_LIB */
        }
        v_secure_pclose(fd);
   }
@@ -1204,7 +1230,12 @@ CosaDmlMaptResetConfig
 
        if ( !fgets(outBuf, BUFLEN_64, fd) || !strstr(outBuf, "erouter0") )
        {
+#ifdef CORE_NET_LIB
+            route_delete("default dev erouter0");
+            if ( route_add("default dev erouter0") )
+#else
             if ( v_secure_system("ip ro rep default dev erouter0") )
+#endif /* CORE_NET_LIB */
             {
                  MAPT_LOG_ERROR("Failed to restore ip routes !");
                  ret = STATUS_FAILURE;
