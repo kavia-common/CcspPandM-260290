@@ -283,5 +283,5 @@
                         Global Product Specific DB/Event Info
 **********************************************************************/
 #define  DMSB_GLOBAL_PRODUCT_FEATURE_USE_CEDM_PASSWORD_FOR_GUI         "UseCEDMPasswordForGUI"
-
+#define  DMSB_GLOBAL_PRODUCT_FEATURE_LANULA                            "LANULASupport"
 #endif

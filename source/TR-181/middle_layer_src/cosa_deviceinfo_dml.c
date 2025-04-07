@@ -15783,6 +15783,28 @@ Xconf_SetParamBoolValue
             } else {
                 // NOTE:: Firmwaresched.sh used to check for reboot pending before killing, this one doesn't
                 // leaving a note behind if it comes out to be a problem
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+		char acBoxType[128] = {0};
+
+		if( ( 0 == CheckAndGetDevicePropertiesEntry( acBoxType, sizeof( acBoxType ),"BOX_TYPE" ) ) ||
+                    ( acBoxType[0] != '\0' ) )
+		{
+                    char acFwDwldScriptName[512] = {0};
+
+		    AnscStrLower(acBoxType);
+
+		    snprintf(acFwDwldScriptName, sizeof(acFwDwldScriptName), "%s_firmwareDwnld.sh",acBoxType);
+
+            	    if ( 0 == v_secure_system("pidof %s", acFwDwldScriptName) )  
+		    {
+                       v_secure_system ("kill -9 `pidof %s `", acFwDwldScriptName);
+                    }
+
+                    status = v_secure_system("/etc/%s &", acFwDwldScriptName);
+
+                    CcspTraceInfo(("%s-%d Xconf firmware download script:%s %s\n",(status == 0) ? "sucessfully started" : "failed to start"));  
+		}
+#else
 #if defined(INTEL_PUMA7) || defined(_COSA_BCM_ARM_) || defined(_COSA_QCA_ARM_)
 #ifdef _CBR_PRODUCT_REQ_
             if(0 == v_secure_system("pidof cbr_firmwareDwnld.sh"))  {
@@ -15804,11 +15826,6 @@ Xconf_SetParamBoolValue
                            v_secure_system ("kill -9 `pidof wnxl11bwl_firmwareDwnld.sh `");
                        }
                            status = v_secure_system("/etc/wnxl11bwl_firmwareDwnld.sh &");
-#elif defined(_SCER11BEL_PRODUCT_REQ_)
-                        if(0 == v_secure_system("pidof scer11bel_firmwareDwnld.sh"))  {
-                           v_secure_system ("kill -9 `pidof scer11bel_firmwareDwnld.sh `");
-                       }
-                           status = v_secure_system("/etc/scer11bel_firmwareDwnld.sh &");
 #elif defined(_XER5_PRODUCT_REQ_)
 			if(0 == v_secure_system("pidof xer5_firmwareDwnld.sh"))  {
                            v_secure_system ("kill -9 `pidof xer5_firmwareDwnld.sh `");
@@ -15841,7 +15858,7 @@ Xconf_SetParamBoolValue
                 }
                 status = v_secure_system("/etc/xb3_firmwareDwnld.sh &");
 #endif
-
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
                 if (0 == status)
                 {
                     AnscTraceWarning(("xconf process started successfully\n"));

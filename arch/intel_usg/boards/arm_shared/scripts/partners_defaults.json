@@ -88,6 +88,10 @@
       "Device.RouterAdvertisement.X_RDK_PvD.FQDN" : "pvd.comcast.net",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "override" : {
         "CGA4332COM" : {
                      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.CloudUI.brandname" : "Xfinity" ,
@@ -200,6 +204,10 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.Version" : "2.0.1",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -290,6 +298,10 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.Version" : "2.0.1",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "1",
       "Device.X_RDK_Features.LANIPv6ULA" : "true",
+      "Device.X_RDK_Features.BackupWanDns" : "false",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "false",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "true",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "override" : {
         "SR213" : {
 		"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.XconfURL" : "https://secure.xconfds.coast.xcal.tv"
@@ -388,6 +400,10 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.Version" : "2.0.1",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "1",
       "Device.X_RDK_Features.LANIPv6ULA" : "true",
+      "Device.X_RDK_Features.BackupWanDns" : "false",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "false",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "true",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "override" : {
         "SR300" : {
                 "Device.X_RDK_WebConfig.URL" : "https://cpe-config-sky-uk.wp.xdp.comcast.net/api/v1/device/{mac}/config",
@@ -502,6 +518,10 @@
       "Device.RouterAdvertisement.X_RDK_PvD.FQDN" : "" ,
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "no_apply_system_default" : {
          "WNXL11BWL" : {
             "Device.Cellular.AccessPoint.X_RDK_DefaultAPNNumberOfEntries" : "1",
@@ -609,6 +629,10 @@
       "Device.RouterAdvertisement.X_RDK_PvD.FQDN" : "",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "no_apply_system_default" : {
          "WNXL11BWL" : {
             "Device.Cellular.AccessPoint.X_RDK_DefaultAPNNumberOfEntries" : "1",
@@ -717,6 +741,10 @@
       "Device.RouterAdvertisement.X_RDK_PvD.FQDN" : "",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "override" : {
       "CGM4140COM" : {
                 "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.CMVoiceImageSelect" : "pc15mgcp"
@@ -831,6 +859,10 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.Version" : "2.0.1",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -918,6 +950,10 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.Version" : "2.0.1",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -1005,6 +1041,10 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.Version" : "2.0.1",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
@@ -1097,6 +1137,10 @@
       "Device.RouterAdvertisement.X_RDK_PvD.FQDN" : "",
       "Device.X_RDK_Features.WANConnectivityCheckType" : "0",
       "Device.X_RDK_Features.LANIPv6ULA" : "false",
+      "Device.X_RDK_Features.BackupWanDns" : "true",
+      "Device.X_RDK_Features.IPv6EUI64FormatSupport" : "true",
+      "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport" : "false",
+      "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",

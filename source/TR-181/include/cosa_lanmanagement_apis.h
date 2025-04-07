@@ -60,6 +60,7 @@
 
 #include "cosa_apis.h"
 #include "plugin_main_apis.h"
+#include "cosa_common_util.h"
 
 /**********************************************************************
                 STRUCTURE AND CONSTANT DEFINITIONS
@@ -100,7 +101,7 @@ CosaDmlLanManagementGetCfg
         PCOSA_DML_LANMANAGEMENT_CFG          pTimeCfg
     );
 
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 ANSC_STATUS CosaDmlLanMngm_SetLanIpv6Ula(char *ula_prefix, char *ula);
 #endif
 

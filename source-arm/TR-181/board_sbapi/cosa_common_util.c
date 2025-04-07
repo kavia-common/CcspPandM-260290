@@ -77,7 +77,11 @@
 #define IPV6_PREFIX "Device.IP.Interface.1.IPv6Prefix.1.Prefix"
 #define IPV6_PREFIX_EVENT "tr_erouter0_dhcpv6_client_v6pref"
 
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+unsigned char gIsLANULAFeatureSupport = FALSE;
+#endif
+
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 
 #include "cosa_lanmanagement_apis.h"
 
@@ -418,7 +422,7 @@ static async_id_t async_id[7];
 
 static short server_port;
 static char  server_ip[19];
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 enum {EVENT_ERROR=-1, EVENT_OK, EVENT_TIMEOUT, EVENT_HANDLE_EXIT, EVENT_LAN_STARTED=0x10, EVENT_LAN_STOPPED, 
         EVENT_WAN_STARTED=0x20, EVENT_WAN_STOPPED,EVENT_WAN_IPV4_RECD=0x30, EVENT_WAN_IPV6_RECD,EVENT_IPV6_PREFIX_RECD, EVENT_VALID_ULA_ADDRESS=0x40, EVENT_DIBBLER_SERVER_RESTART=0x50};
 #else
@@ -767,6 +771,14 @@ EvtDispterEventInits(void)
         return(EVENT_ERROR);
     }
 
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+    //Ignore if this feature is not applicable for the particular product
+    if ( TRUE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_LANULA,INPUT_SOURCE_TYPE_SYSCFG) )
+    {
+       gIsLANULAFeatureSupport = TRUE;
+    }
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
+
     /*you can register the event as you want*/
 
 	//register lan-status event
@@ -795,7 +807,24 @@ EvtDispterEventInits(void)
        return(EVENT_ERROR);
     }
 #if defined (RBUS_WAN_IP)
-#if defined (_HUB4_PRODUCT_REQ_) || defined (_SR213_PRODUCT_REQ_)
+#if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+    if( TRUE == gIsLANULAFeatureSupport )
+    {
+        //register lan_ipaddr_v6 event
+        rc = sysevent_setnotification(se_fd, token, "lan_ipaddr_v6", &async_id[3]);
+        if (rc) {
+        return(EVENT_ERROR);
+        }
+    }
+    else
+    {
+        //register tr_erouter0_dhcpv6_client_v6addr event
+        rc = sysevent_setnotification(se_fd, token, "tr_erouter0_dhcpv6_client_v6addr", &async_id[3]);
+        if (rc) {
+        return(EVENT_ERROR);
+        }
+    }
+#elif defined (_HUB4_PRODUCT_REQ_) || defined (_SR213_PRODUCT_REQ_)
     //register lan_ipaddr_v6 event
     rc = sysevent_setnotification(se_fd, token, "lan_ipaddr_v6", &async_id[3]);
     if (rc) {
@@ -810,20 +839,24 @@ EvtDispterEventInits(void)
 #endif
 #endif /*RBUS_WAN_IP*/
 
-#ifdef _HUB4_PRODUCT_REQ_
-	//register valid_ula_address event
-    sysevent_set_options(se_fd, token, "valid_ula_address", TUPLE_FLAG_EVENT);
-    rc = sysevent_setnotification(se_fd, token, "valid_ula_address", &async_id[4]);
-    if (rc) {
-       return(EVENT_ERROR);
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+#if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+    if( TRUE == gIsLANULAFeatureSupport )
+#endif
+    {
+        //register valid_ula_address event
+        sysevent_set_options(se_fd, token, "valid_ula_address", TUPLE_FLAG_EVENT);
+        rc = sysevent_setnotification(se_fd, token, "valid_ula_address", &async_id[4]);
+        if (rc) {
+        return(EVENT_ERROR);
+        }
+        //register dibblerServer-restart event
+        sysevent_set_options(se_fd, token, "dibblerServer-restart", TUPLE_FLAG_EVENT);
+        rc = sysevent_setnotification(se_fd, token, "dibblerServer-restart", &async_id[5]);
+        if (rc) {
+        return(EVENT_ERROR);
+        }
     }
-	//register dibblerServer-restart event
-    sysevent_set_options(se_fd, token, "dibblerServer-restart", TUPLE_FLAG_EVENT);
-    rc = sysevent_setnotification(se_fd, token, "dibblerServer-restart", &async_id[5]);
-    if (rc) {
-       return(EVENT_ERROR);
-    }
-
 #endif
    
     return(EVENT_OK);
@@ -903,7 +936,19 @@ EvtDispterEventListen(void)
                 ret = EVENT_IPV6_PREFIX_RECD;
             }
 #if defined (RBUS_WAN_IP)
-#if defined (_HUB4_PRODUCT_REQ_) || defined (_SR213_PRODUCT_REQ_)
+#if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+            else if(!strcmp(name_str, "lan_ipaddr_v6"))
+            {
+                EvtDispterWanIpv6AddrsCallback(value_str);
+                ret = EVENT_WAN_IPV6_RECD;
+            }
+
+            else if(!strcmp(name_str, "tr_erouter0_dhcpv6_client_v6addr"))
+            {
+                EvtDispterWanIpv6AddrsCallback(value_str);
+                ret = EVENT_WAN_IPV6_RECD;
+            }
+#elif defined (_HUB4_PRODUCT_REQ_) || defined (_SR213_PRODUCT_REQ_)
             else if(!strcmp(name_str, "lan_ipaddr_v6"))
             {
                 EvtDispterWanIpv6AddrsCallback(value_str);
@@ -917,7 +962,7 @@ EvtDispterEventListen(void)
             }
 #endif
 #endif /*RBUS_WAN_IP*/
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_RDKB_GLOBAL_PRODUCT_REQ_)
             else if(!strcmp(name_str, "valid_ula_address"))
             {
                 if (!strncmp(value_str, "false", 5))
@@ -961,9 +1006,14 @@ EvtDispterEventClose(void)
 #if defined (RBUS_WAN_IP)
     sysevent_rmnotification(se_fd, token, async_id[3]);
 #endif /*RBUS_WAN_IP*/
-#ifdef _HUB4_PRODUCT_REQ_
-    sysevent_rmnotification(se_fd, token, async_id[4]);
-    sysevent_rmnotification(se_fd, token, async_id[5]);
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+#if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+    if( TRUE == gIsLANULAFeatureSupport )
+#endif
+    {
+        sysevent_rmnotification(se_fd, token, async_id[4]);
+        sysevent_rmnotification(se_fd, token, async_id[5]);
+    }
 #endif
     sysevent_rmnotification(se_fd, token, async_id[6]);
     /* close this session with syseventd */
@@ -1004,7 +1054,7 @@ EvtDispterCheckEvtStatus(int fd, token_t token)
     }
 
     /*dibblerServer-restart*/
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined (_RDKB_GLOBAL_PRODUCT_REQ_)
     if ( 0 == sysevent_get(fd, token, "dibblerServer-restart", evtValue, sizeof(evtValue)) && '\0' != evtValue[0])
     {
         if (0 == strncmp(evtValue, "restart", strlen("restart")))
@@ -1019,7 +1069,22 @@ EvtDispterCheckEvtStatus(int fd, token_t token)
         EvtDispterWanIpAddrsCallback(evtValue);
     }
 #if defined (RBUS_WAN_IP)
-#if defined (_HUB4_PRODUCT_REQ_) || defined (_SR213_PRODUCT_REQ_)
+#if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+    if( TRUE == gIsLANULAFeatureSupport )
+    {
+        if ( 0 == sysevent_get(fd, token, "lan_ipaddr_v6", evtValue, sizeof(evtValue)) && '\0' != evtValue[0])
+        {
+            EvtDispterWanIpv6AddrsCallback(evtValue);
+        }
+    }
+    else
+    {
+        if ( 0 == sysevent_get(fd, token, "tr_erouter0_dhcpv6_client_v6addr", evtValue, sizeof(evtValue)) && '\0' != evtValue[0])
+        {
+            EvtDispterWanIpv6AddrsCallback(evtValue);
+        }
+    }
+#elif defined (_HUB4_PRODUCT_REQ_) || defined (_SR213_PRODUCT_REQ_)
     if ( 0 == sysevent_get(fd, token, "lan_ipaddr_v6", evtValue, sizeof(evtValue)) && '\0' != evtValue[0])
     {
         EvtDispterWanIpv6AddrsCallback(evtValue);
@@ -1074,7 +1139,7 @@ EvtDispterEventHandler(void *arg)
             case EVENT_WAN_IPV6_RECD:
                 break;
 #endif /*RBUS_WAN_IP*/
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
             case EVENT_VALID_ULA_ADDRESS:
                 ValidUlaHandleEventAsync();
                 break;
@@ -1127,7 +1192,7 @@ int executeCmd(char *cmd)
 }
 
 
-#ifdef _HUB4_PRODUCT_REQ_
+#if defined(_HUB4_PRODUCT_REQ_) || defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 void* RegenerateUla(void *arg)
 {
     char *pIpv6_enable = NULL;
@@ -1233,7 +1298,7 @@ unsigned char IsThisCurrentPartnerID( const char* pcPartnerID )
 
         if( ( CCSP_SUCCESS == getPartnerId( actmpPartnerID ) ) && \
             ( actmpPartnerID[ 0 ] != '\0' ) && \
-            ( 0 == strcmp( pcPartnerID, actmpPartnerID ) ) )
+            ( 0 == strncmp( pcPartnerID, actmpPartnerID, strlen(pcPartnerID) ) ) )
         {
             return TRUE;
         }

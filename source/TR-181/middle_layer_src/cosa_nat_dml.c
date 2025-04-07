@@ -280,7 +280,6 @@ NAT_GetParamUlongValue
 
     CosaDmlNatGet(NULL, pNat);
 #if defined(FEATURE_MAPT) || defined(FEATURE_SUPPORT_MAPT_NAT46)
-//#if defined (_XB6_PRODUCT_REQ_) || defined (_XB7_PRODUCT_REQ_)
     int nports=0;
 #endif
 
@@ -310,7 +309,6 @@ NAT_GetParamUlongValue
     }
 
 #if defined(FEATURE_MAPT) || defined(FEATURE_SUPPORT_MAPT_NAT46)
-//if defined (_XB6_PRODUCT_REQ_) || defined (_XB7_PRODUCT_REQ_)
     if (strcmp(ParamName, "X_RDK_NumberActiveIPv4TcpInternalPorts") == 0)
     {
        nports=0;

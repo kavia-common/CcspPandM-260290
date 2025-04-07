@@ -87,6 +87,7 @@ extern ANSC_HANDLE bus_handle;
 #include "cosa_ip_internal.h"
 #include "cosa_drg_common.h"
 #include "ccsp_psm_helper.h"
+#include "cosa_common_util.h"
 
 #if defined(_COSA_BCM_MIPS_) || defined(_ENABLE_DSL_SUPPORT_)
 #define INTERFACE "erouter0"
@@ -334,7 +335,7 @@ static USG_IF_CFG_T g_usg_if_cfg[] =
     {"erouter0",    COSA_DML_LINK_TYPE_EthLink, TRUE},
 #endif
 #endif
-#if defined(_COSA_INTEL_USG_ARM_) && !defined(_ENABLE_DSL_SUPPORT_)
+#if defined(_COSA_INTEL_USG_ARM_) && !defined(_ENABLE_DSL_SUPPORT_) && !defined(_RDKB_GLOBAL_PRODUCT_REQ_)
 #ifndef _PLATFORM_RASPBERRYPI_
 #ifndef _PLATFORM_TURRIS_
 #ifndef _PLATFORM_BANANAPI_R4_    
@@ -411,6 +412,12 @@ CosaDmlIpInit
     ULONG i;
     for(i = 0; i < COSA_USG_IF_NUM; i++)
     {
+#if defined(_SCER11BEL_PRODUCT_REQ_)
+        if(strcmp(G_USG_IF_NAME(i), "erouter0") == 0)
+	{
+	   g_usg_if_cfg[i].LinkType = ( TRUE == IsThisCurrentPartnerID("sky-") ) ? COSA_DML_LINK_TYPE_VlanLink : COSA_DML_LINK_TYPE_EthLink;   
+	}
+#endif
         rc = strcpy_s((char *)g_ipif_names[i],sizeof(g_ipif_names[i]), G_USG_IF_NAME(i));
         ERR_CHK(rc);
         if ((gDmsbIpIfLoopbackInstNum == 0) && (strcmp(G_USG_IF_NAME(i), "lo") == 0))
