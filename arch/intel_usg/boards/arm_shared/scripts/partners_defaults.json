@@ -2,7 +2,7 @@
    "properties" : {
 
       "comments" : "MANDATORY: !!! Please increment below version value for any new parameter added in this partners_defaults.json !!!",
-      "version" : "8.27"
+      "version" : "8.28"
    },
 
    "comcast" : {
@@ -99,6 +99,9 @@
                      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.CloudUI.brandname" : "Xfinity" ,
                      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.CloudUI.productname" : "xFi" ,
                      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.RDKB_UIBranding.CloudUI.link" : "xfinity.com"
+        },
+        "WNXL11BWL" : {
+            "Device.Time.NTPServer1" : "global-time.xfinity.com"
         }
       },
       "no_apply_system_default" : {
@@ -536,6 +539,11 @@
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
       "Device.X_RDK_Features.LostandFound.Enable" : "true",
+      "override" : {
+         "WNXL11BWL" : {
+            "Device.Time.NTPServer1" : "global-time.xfinity.com"
+        }
+      },
       "no_apply_system_default" : {
          "WNXL11BWL" : {
             "Device.Cellular.AccessPoint.X_RDK_DefaultAPNNumberOfEntries" : "1",
@@ -650,6 +658,11 @@
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
       "Device.X_RDK_Features.LostandFound.Enable" : "true",
+      "override" : {
+         "WNXL11BWL" : {
+            "Device.Time.NTPServer1" : "global-time.xfinity.com"
+        }
+      },
       "no_apply_system_default" : {
          "WNXL11BWL" : {
             "Device.Cellular.AccessPoint.X_RDK_DefaultAPNNumberOfEntries" : "1",
@@ -771,6 +784,9 @@
         },
         "TG3482G" : {
                 "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.CMVoiceImageSelect" : "pc15mgcp"
+        },
+        "WNXL11BWL" : {
+           "Device.Time.NTPServer1" : "global-time.xfinity.com"
         }
       },
       "no_apply_system_default" : {
@@ -886,6 +902,11 @@
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "false",
       "Device.X_RDK_Features.LostandFound.Enable" : "true",
+      "override" : {
+         "WNXL11BWL" : {
+            "Device.Time.NTPServer1" : "global-time.xfinity.com"
+        }
+      },
       "apply_value_to_sysevent" : {
             "Device.X_RDK_Features.NTPHealthCheck" : "false",
             "Device.X_RDK_Features.SelfhelpWANConnectionDiag" : "false",
