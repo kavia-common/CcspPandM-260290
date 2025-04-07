@@ -575,17 +575,26 @@ user_validatepwd
 #if defined(_HUB4_PRODUCT_REQ_) || defined(_PLATFORM_RASPBERRYPI_) || defined(_PLATFORM_TURRIS_) || defined(_PLATFORM_BANANAPI_R4_)
          user_hashandsavepwd(hContext,pEntry->Password,pEntry);
 #else
-	uint8_t *cosabuf=NULL;
-        size_t cosasize;
-        if(rdkconfig_get(&cosabuf, &cosasize, "cosausers"))
+#if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+        if ( FALSE == IsThisFeatureApplicable(DMSB_GLOBAL_PRODUCT_FEATURE_USE_CEDM_PASSWORD_FOR_GUI, INPUT_SOURCE_TYPE_SYSEVENT) ) 
         {
-	    CcspTraceWarning(("%s, Extraction failure for cosa value \n",__FUNCTION__));
-	    return ANSC_STATUS_FAILURE;
+            user_hashandsavepwd(hContext,pEntry->Password,pEntry);
         }
-        cosabuf[strcspn((const char*)cosabuf, "\n")] = '\0';
-	user_hashandsavepwd(hContext,(char*)cosabuf,pEntry);
-	if (rdkconfig_free(&cosabuf, cosasize)  == RDKCONFIG_FAIL) {
-           CcspTraceWarning(("%s, Memory deallocation for cosa value failed \n",__FUNCTION__));
+        else
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_  */
+        {
+            uint8_t *cosabuf=NULL;
+            size_t cosasize;
+            if(rdkconfig_get(&cosabuf, &cosasize, "cosausers"))
+            {
+                CcspTraceWarning(("%s, Extraction failure for cosa value \n",__FUNCTION__));
+                return ANSC_STATUS_FAILURE;
+            }
+            cosabuf[strcspn((const char*)cosabuf, "\n")] = '\0';
+            user_hashandsavepwd(hContext,(char*)cosabuf,pEntry);
+            if (rdkconfig_free(&cosabuf, cosasize)  == RDKCONFIG_FAIL) {
+                CcspTraceWarning(("%s, Memory deallocation for cosa value failed \n",__FUNCTION__));
+            }
         }
 #endif
    }

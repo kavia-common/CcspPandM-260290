@@ -64,6 +64,10 @@
 #include "ansc_platform.h"
 #include "sysevent/libsysevent_internal.h"
 #include "ccsp_base_api.h"
+#include <syscfg/syscfg.h>
+#include "utapi/utapi.h"
+#include "utapi/utapi_util.h"
+#include "dmsb_tr181_psm_definitions.h"
 
 #define MAX_EVENT_NAME_LENGTH   32
 
@@ -76,6 +80,12 @@ typedef struct{
     enum dataType_e type;
 }arg_struct_t;
 #endif /*RBUS_WAN_IP*/
+
+typedef enum {
+    INPUT_SOURCE_TYPE_SYSCFG      = 1,
+    INPUT_SOURCE_TYPE_SYSEVENT,
+    INPUT_SOURCE_TYPE_UNKNOWN
+} common_util_InputSourceType;
 
 typedef char * METHOD_NAME;
 typedef int (*CALLBACK_FUNC_NAME)(void *);
@@ -180,4 +190,6 @@ void EvtDispterHandleEventAsync(void);
 #if defined (RBUS_WAN_IP)
 void free_args_struct(arg_struct_t *param);
 #endif
+unsigned char IsThisCurrentPartnerID( const char* pcPartnerID );
+unsigned char IsThisFeatureApplicable( const char* pcFeatureFlag, common_util_InputSourceType  enInputSourceType );
 #endif

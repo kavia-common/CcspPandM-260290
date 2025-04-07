@@ -66,6 +66,7 @@
 
 #include "cosa_apis.h"
 #include "cosa_users_dml.h"
+#include "cosa_common_util.h"
 
 #define STR_SZ 64
 #define PWD_SZ 128
