@@ -100,8 +100,14 @@ libCcspPandM_board_sbapi_la_SOURCES +=  \
     speedboost_scheduler_apis.c
 endif
 
-libCcspPandM_board_sbapi_la_LDFLAGS = -lccsp_common -ltime_conversion -lwebconfig_framework -lmsgpackc -lHotspotApi -lrdkconfig
+libCcspPandM_board_sbapi_la_LDFLAGS = -lccsp_common -ltime_conversion -lwebconfig_framework -lmsgpackc -lHotspotApi
+
+if IS_LIBRDKCONFIG_ENABLED
+AM_CFLAGS += $(LIBRDKCONFIG_FLAG)
+libCcspPandM_board_sbapi_la_LDFLAGS += -lrdkconfig
+endif
 
 if CORE_NET_LIB_FEATURE_SUPPORT
 libCcspPandM_board_sbapi_la_LDFLAGS += -lnet
 endif
+

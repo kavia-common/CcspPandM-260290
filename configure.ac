@@ -103,6 +103,20 @@ AC_ARG_ENABLE([wifimanagesupport],
              [echo "wifimanage is disabled"])
 AM_CONDITIONAL(FEATURE_SUPPORT_MANAGE_WIFI, test "x$WIFI_MANAGE_SUPPORT_ENABLED" = xtrue)
 
+AC_ARG_ENABLE([mountutils],
+        AS_HELP_STRING([--enable-mountutils],[enables mountutils replacement (default is no)]),
+        [
+          case "${enableval}" in
+           yes) IS_LIBRDKCONFIG_ENABLED=true
+                LIBRDKCONFIG_FLAG=" -DLIBRDKCONFIG_BUILD ";;
+           no)  IS_LIBRDKCONFIG_ENABLED=false ;;
+          *) AC_MSG_ERROR([bad value ${enableval} for --enable-mountutils]) ;;
+           esac
+           ],
+        [echo "mountutils is disabled"])
+AM_CONDITIONAL([IS_LIBRDKCONFIG_ENABLED], [test x$IS_LIBRDKCONFIG_ENABLED = xtrue])
+AC_SUBST(LIBRDKCONFIG_FLAG)
+
 AC_ARG_ENABLE([speedboost],
              AS_HELP_STRING([--enable-speedboost],[enable speed boost support (default is no)]),
              [
