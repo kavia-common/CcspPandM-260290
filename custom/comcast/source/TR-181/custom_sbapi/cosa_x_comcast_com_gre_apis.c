@@ -485,6 +485,20 @@ CosaDml_GreInit(void)
         return ANSC_STATUS_FAILURE;
     }
 #if !defined (_SR213_PRODUCT_REQ_) || (defined (_SR213_PRODUCT_REQ_) && !defined(RDK_ONEWIFI)) //SHARMAN-1054
+#if defined (_RDKB_GLOBAL_PRODUCT_REQ_)
+    /** In XER10 product, decide to create Hotspot circuit thread based on Hotspot feature
+     ** available. Else we are getting excessive logging in devices in case if feature is not
+     * available.
+     */ 
+    char buf[64]      = {0};
+    sysevent_get(sysevent_fd, sysevent_token, "HotSpotSupport", buf, sizeof(buf));
+    if (buf[0] != '\0') {
+        if (strncmp (buf, "false", strlen("false")) == 0) {
+            CcspTraceInfo(( "%s %d Hotspot feature disabled for platform, so no need to create Hotspot GRE init thread \n", __FUNCTION__, __LINE__ ));
+            return ANSC_STATUS_SUCCESS;
+        }
+    }
+#endif	
 	CcspTraceInfo(( "%s %d - Creating circuit_id_init_thread thread\n", __FUNCTION__, __LINE__ ));
 
     AnscCreateTask(circuit_id_init_thread, USER_DEFAULT_TASK_STACK_SIZE, USER_DEFAULT_TASK_PRIORITY, params, "CircuitIDInitThread");
