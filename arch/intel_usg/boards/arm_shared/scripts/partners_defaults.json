@@ -313,6 +313,7 @@
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "true",
       "Device.X_RDK_Features.LostandFound.Enable" : "false",
+      "Default_VoIP_Configuration_FileName" : "telcovoice_config_default_ITA.json",
       "override" : {
         "SR213" : {
 		"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.XconfURL" : "https://secure.xconfds.coast.xcal.tv"
@@ -333,7 +334,6 @@
             "Device.X_RDK_Features.HotSpotSupport.Enable" : "false"
       }
    },
-
 
    "sky-uk" : {
 
@@ -419,6 +419,7 @@
       "Device.X_RDK_Features.UseWANMACForManagementServices" : "false",
       "Device.X_RDK_Features.InterfaceVLANMarkingSupport" : "true",
       "Device.X_RDK_Features.LostandFound.Enable" : "false",
+      "Default_VoIP_Configuration_FileName" : "telcovoice_config_default_UK.json",
       "override" : {
         "SR300" : {
                 "Device.X_RDK_WebConfig.URL" : "https://cpe-config-sky-uk.wp.xdp.comcast.net/api/v1/device/{mac}/config",
