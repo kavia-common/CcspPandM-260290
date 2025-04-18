@@ -291,6 +291,23 @@ int checkIfSubscribedToBroadcast()
     else
         return -1;
 }
+#if defined (AMENITIES_NETWORK_ENABLED)
+void * initializeAmenityNetwork(void *pArg)
+{
+    (void)(pArg);
+    pthread_detach(pthread_self());
+    CcspTraceInfo(("Entering thread %s\n", __FUNCTION__));
+
+    while (access("/tmp/.hotspot_blob_executed", F_OK ) != 0)
+    {
+        CcspTraceInfo(("%s: Waiting for Hotspot to be created\n", __FUNCTION__));
+        sleep(2);
+    }
+    CcspTraceInfo (("%s: Hotspot created successfully\n", __FUNCTION__));
+    initializeAmenityBridges();
+    return NULL;
+}
+#endif
 void* initialize_hotspot_webconfig(void *arg)
 {
     (void)(arg);
@@ -356,6 +373,24 @@ void* initialize_hotspot_webconfig(void *arg)
 
         fclose(fp);
     }
+#if defined (AMENITIES_NETWORK_ENABLED)
+    char cAmenityNetworkEnabled[8] = {0};
+    char cAmenityBridgeCount[8] = {0};
+    syscfg_get(NULL,"Amenity_Network_Enabled",cAmenityNetworkEnabled,sizeof(cAmenityNetworkEnabled));
+    syscfg_get(NULL,"Amenity_Bridge_Count",cAmenityBridgeCount,sizeof(cAmenityBridgeCount));
+    if (strncmp(cAmenityNetworkEnabled,"true",4) == 0 && atoi(cAmenityBridgeCount) > 0)
+    {
+      pthread_t amenityThreadId = 0;
+      if ( 0 != pthread_create(&amenityThreadId, NULL, initializeAmenityNetwork, NULL))
+      {
+        CcspTraceError(("%s: Failed to create Amentiy Initialize thread\n", __FUNCTION__));
+      }
+      else
+      {
+        CcspTraceInfo(("%s: Created Amentiy Initialize thread successfully\n", __FUNCTION__));
+      }
+    }
+#endif
    return NULL;
 }
 

@@ -49,29 +49,106 @@ enum {
 /*                             Function Prototypes                            */
 /*----------------------------------------------------------------------------*/
 int process_lanConfigParams( lanconfig_t *e, msgpack_object_map *map );
-int process_lanConfigDoc( lanconfigdoc_t *hd, int num, ...); 
-int process_connectedbuilding( managedwifidoc_t *hd, int num, ...); 
+int process_lanConfigDoc( lanconfigdoc_t *hd, int num, ...);
+int process_connectedbuilding( managedwifidoc_t *hd, int num, ...);
 int process_connectedbuildingparams( mwparam_t *e, msgpack_object_map *map );
 
+#if defined (AMENITIES_NETWORK_ENABLED)
+static int processTunnelLanCfg( lanconfigTunnelInfo_t *pTunnelLanCfg, int iNum, ...);
+#endif
 /*----------------------------------------------------------------------------*/
 /*                             External Functions                             */
 /*----------------------------------------------------------------------------*/
 /* See managedwifidoc.h for details. */
 managedwifidoc_t* managedwifidoc_convert( const void *buf, size_t len )
 {
-    return comp_mw_helper_convert( buf, len, sizeof(managedwifidoc_t), "Parameters", 
+    return comp_mw_helper_convert( buf, len, sizeof(managedwifidoc_t), "Parameters",
                             MSGPACK_OBJECT_ARRAY, true,
                            (process_fn_t) process_connectedbuilding,
                            (destroy_fn_t) connectedbuilding_destroy);
 }
 
+#if defined (AMENITIES_NETWORK_ENABLED)
+void enableAmenityDestroy( bool *pIsAmenityEnabled )
+{
+    if (NULL != pIsAmenityEnabled)
+    {
+        free(pIsAmenityEnabled);
+    }
+}
+int proccessEnableAmenity ( bool *pIsAmenityEnabled, int iNum, ...)
+{
+    if ((NULL == pIsAmenityEnabled) || (0 == iNum))
+    {
+        CcspTraceError(("%s:%d, pIsAmenityEnabled is NULL or iNum is 0\n",__FUNCTION__,__LINE__));
+        return -1;
+    }
+
+    va_list valist;
+    va_start(valist, iNum);//start of variable argument loop
+    msgpack_object *pMsgPackObj = va_arg(valist, msgpack_object *);//each usage of va_arg fn argument iterates by one time
+    if (NULL == pMsgPackObj)
+    {
+        CcspTraceError(("%s:%d, pMsgPackObj is NULL\n",__FUNCTION__,__LINE__));
+        va_end(valist);//End of variable argument loop
+        return -1;
+    }
+    else if (MSGPACK_OBJECT_BOOLEAN != pMsgPackObj->type)
+    {
+        CcspTraceError(("%s:%d, pMsgPackObj is NULL Or\n", __FUNCTION__, __LINE__));
+        CcspTraceError(("%s:%d, pMsgPackObj->type is %d Or\n", __FUNCTION__, __LINE__, pMsgPackObj->type));
+        va_end(valist); // End of variable argument loop
+        return -1;
+    }
+    else
+    {
+        va_end(valist);//End of variable argument loop
+        *pIsAmenityEnabled = pMsgPackObj->via.boolean;
+        CcspTraceInfo(("%s:%d, Enable Amenity: %s\n",__FUNCTION__,__LINE__, (*pIsAmenityEnabled) ? "true" : "false"));
+        return 0;
+    }
+    CcspTraceError(("%s:%d, Enable Amenity is not boolean\n",__FUNCTION__,__LINE__));
+    return -1;
+}
+lanconfigTunnelInfo_t* lanconfigdoc_convert( const void *buf, size_t len )
+{
+    if ((NULL == buf) || (0 == len))
+    {
+        CcspTraceError(("%s:%d, buf is NULL or len is zero\n",__FUNCTION__,__LINE__));
+        return NULL;
+    }
+
+    bool *pIsAmenityEnabled = (bool*)comp_mw_helper_convert( buf, len, sizeof(bool), "Enable",
+                            MSGPACK_OBJECT_STR, true,
+                           (process_fn_t) proccessEnableAmenity,
+                           (destroy_fn_t) enableAmenityDestroy );
+
+    lanconfigTunnelInfo_t * pLanCfgTunnelInfo = (lanconfigTunnelInfo_t*) comp_mw_helper_convert( buf, len, sizeof(lanconfigTunnelInfo_t), "Tunnels_Network",
+                            MSGPACK_OBJECT_ARRAY, true,
+                           (process_fn_t) processTunnelLanCfg,
+                           (destroy_fn_t) tunnelLanConfigDocdestroy );
+    if (NULL != pLanCfgTunnelInfo)
+    {
+        pLanCfgTunnelInfo->pIsAmenityEnabled = pIsAmenityEnabled;
+        CcspTraceInfo(("%s:%d, pIsAmenityEnabled:%s\n",__FUNCTION__,__LINE__,*(pLanCfgTunnelInfo->pIsAmenityEnabled)? "true":"false"));
+    }
+    else
+    {
+        CcspTraceError (("%s:%d, pLanCfgTunnelInfo is NULL\n",__FUNCTION__,__LINE__));
+    }
+
+    return pLanCfgTunnelInfo;
+}
+#else
 lanconfigdoc_t* lanconfigdoc_convert( const void *buf, size_t len )
 {
-    return comp_mw_helper_convert( buf, len, sizeof(lanconfigdoc_t), "lanconfig", 
+    CcspTraceInfo(("%s:%d, buf = %p, len = %zu\n", __FUNCTION__, __LINE__, buf, len));
+    return comp_mw_helper_convert( buf, len, sizeof(lanconfigdoc_t), "lanconfig",
                             MSGPACK_OBJECT_MAP, true,
                            (process_fn_t) process_lanConfigDoc,
                            (destroy_fn_t) lanConfigDoc_destroy );
 }
+#endif
 
 void lanConfigDoc_destroy( lanconfigdoc_t *lwd )
 {
@@ -84,6 +161,38 @@ void lanConfigDoc_destroy( lanconfigdoc_t *lwd )
         free( lwd );
     }
 }
+
+#if defined (AMENITIES_NETWORK_ENABLED)
+void tunnelLanConfigDocdestroy( lanconfigTunnelInfo_t *pTunnelLanCfg)
+{
+    if(NULL != pTunnelLanCfg)
+    {
+        if (NULL != pTunnelLanCfg->pIsAmenityEnabled)
+        {
+            free(pTunnelLanCfg->pIsAmenityEnabled);
+            pTunnelLanCfg->pIsAmenityEnabled = NULL;
+        }
+        if(NULL != pTunnelLanCfg->ppVapNames)
+        {
+            for (int iCount = 0; iCount < pTunnelLanCfg->iVapCount; iCount++)
+            {
+                if (NULL != pTunnelLanCfg->ppVapNames[iCount])
+                {
+                    free(pTunnelLanCfg->ppVapNames[iCount]);
+                    pTunnelLanCfg->ppVapNames[iCount] = NULL;
+                }
+            }
+            free(pTunnelLanCfg->ppVapNames);
+            pTunnelLanCfg->ppVapNames = NULL;
+        }
+        if (NULL != pTunnelLanCfg->pVlanIds)
+        {
+            free(pTunnelLanCfg->pVlanIds);
+            pTunnelLanCfg->pVlanIds = NULL;
+        }
+    }
+}
+#endif
 
 void connectedbuilding_destroy(managedwifidoc_t *mwd)
 {
@@ -123,7 +232,7 @@ int process_lanConfigParams( lanconfig_t *e, msgpack_object_map *map )
 {
     int left = map->size;
     msgpack_object_kv *p;
-    
+
     p = map->ptr;
     while( left-- >= 0 )
     {
@@ -150,7 +259,7 @@ int process_lanConfigParams( lanconfig_t *e, msgpack_object_map *map )
                 {
                     e->alias = strndup( p->val.via.str.ptr, p->val.via.str.size );
                 }
-               
+
                 if( 0 == match(p, "LanIPAddress") )
                 {
                      e->lan_ip_address = strndup( p->val.via.str.ptr, p->val.via.str.size );
@@ -189,15 +298,165 @@ int process_lanConfigParams( lanconfig_t *e, msgpack_object_map *map )
     return (0 == left) ? 0 : -1;
 }
 
+#if defined (AMENITIES_NETWORK_ENABLED)
+int processTunnelMapInfo (lanconfigTunnelInfo_t *pTunnelLanCfg, msgpack_object_map *pMsgPackObjMap, int iMapCount)
+{
+    if ((NULL == pTunnelLanCfg) || (NULL == pMsgPackObjMap) || (0 == pMsgPackObjMap->size) || (NULL == pMsgPackObjMap->ptr))
+    {
+        CcspTraceError(("%s:%d, pTunnelLanCfg or pMsgPackObjMap is NULL or size is 0\n",__FUNCTION__,__LINE__));
+        return -1;
+    }
+
+    int iMsgObjMapSize = pMsgPackObjMap->size;
+    CcspTraceInfo(("%s:%d, iMsgObjMapSize = %d\n",__FUNCTION__,__LINE__, iMsgObjMapSize));
+    CcspTraceInfo(("%s:%d, iMapCount = %d\n",__FUNCTION__,__LINE__, iMapCount));
+    msgpack_object_kv *pMsgPackObjKv = pMsgPackObjMap->ptr;
+    int iFound = -1;
+
+    for (int iCount = 0; iCount < iMsgObjMapSize ; iCount++)
+    {
+        if ((NULL == pMsgPackObjKv) || ((NULL == pMsgPackObjKv->key.via.str.ptr) && (NULL == pMsgPackObjKv->val.via.str.ptr)))
+        {
+            CcspTraceError(("%s:%d, Value is NULL\n",__FUNCTION__,__LINE__));
+            return -1;
+        }
+
+        if ((MSGPACK_OBJECT_STR == pMsgPackObjKv->key.type) && (NULL != pMsgPackObjKv->key.via.str.ptr))
+        {
+            if ((0 == match (pMsgPackObjKv, "VapName")) && (MSGPACK_OBJECT_STR == pMsgPackObjKv->val.type))
+            {
+                pTunnelLanCfg->ppVapNames[iMapCount] = strndup(pMsgPackObjKv->val.via.str.ptr, pMsgPackObjKv->val.via.str.size);
+                if (NULL == pTunnelLanCfg->ppVapNames[iMapCount])
+                {
+                    CcspTraceError (("%s:%d, ppVapNames[%d] strndup failed\n",__FUNCTION__,__LINE__, iMapCount));
+                    return -1;
+                }
+                iFound = 0;
+                CcspTraceInfo(("%s:%d, pTunnelLanCfg->ppVapNames[%d]: %s\n",__FUNCTION__,__LINE__, iMapCount, pTunnelLanCfg->ppVapNames[iMapCount]));
+            }
+            else if ((0 == match (pMsgPackObjKv, "VLANID")) && (MSGPACK_OBJECT_POSITIVE_INTEGER == pMsgPackObjKv->val.type))
+            {
+                pTunnelLanCfg->pVlanIds[iMapCount] = (int)pMsgPackObjKv->val.via.u64;
+                iFound = 0;
+                CcspTraceInfo(("%s:%d, pTunnelLanCfg->pVlanIds[%d]: %d\n",__FUNCTION__,__LINE__, iMapCount, pTunnelLanCfg->pVlanIds[iMapCount]));
+            }
+        }
+        pMsgPackObjKv++;
+    }
+    if (-1 == iFound)
+    {
+        CcspTraceError(("%s:%d, Not found any VapName's or VLANID's \n",__FUNCTION__,__LINE__));
+        return -1;
+    }
+    return 0;
+}
+
+int processLanCfgTunnelInfo (lanconfigTunnelInfo_t *pTunnelLanCfg, msgpack_object_array *pMsgPackObjArray)
+{
+    if ((NULL == pTunnelLanCfg) || (NULL == pMsgPackObjArray) || (0 == pMsgPackObjArray->size))
+    {
+        CcspTraceError(("%s:%d, pTunnelLanCfg or pMsgPackObjArray is NULL or size is 0\n",__FUNCTION__,__LINE__));
+        return -1;
+    }
+    if ( NULL == pMsgPackObjArray->ptr )
+    {
+        CcspTraceError(("%s:%d, pMsgPackObjArray->ptr is NULL\n",__FUNCTION__,__LINE__));
+        return -1;
+    }
+
+    int iMsgObjArraySize = pMsgPackObjArray->size;
+    CcspTraceInfo(("%s:%d, iMsgObjArraySize = %d\n",__FUNCTION__,__LINE__, iMsgObjArraySize));
+    pTunnelLanCfg->ppVapNames = (char **)malloc(sizeof(char *) * iMsgObjArraySize);
+    if (NULL == pTunnelLanCfg->ppVapNames)
+    {
+        CcspTraceError (("%s:%d, ppVapNames malloc failed\n",__FUNCTION__,__LINE__));
+        return -1;
+    }
+    memset(pTunnelLanCfg->ppVapNames, 0, sizeof(char *) * iMsgObjArraySize);
+    pTunnelLanCfg->pVlanIds = (int *)malloc(sizeof(int) * iMsgObjArraySize);
+    if (NULL == pTunnelLanCfg->pVlanIds)
+    {
+        CcspTraceError (("%s:%d, pVlanIds malloc failed\n",__FUNCTION__,__LINE__));
+        free(pTunnelLanCfg->ppVapNames);
+        return -1;
+    }
+    memset(pTunnelLanCfg->pVlanIds, 0, sizeof(int) * iMsgObjArraySize);
+    pTunnelLanCfg->iVapCount = iMsgObjArraySize;
+    msgpack_object *pMsgPackObj = pMsgPackObjArray->ptr;
+    int iMapCount = 0;
+
+    for (int iCount = 0; iCount < iMsgObjArraySize; iCount++)
+    {
+        if (MSGPACK_OBJECT_MAP == pMsgPackObj[iCount].type)
+        {
+            msgpack_object_kv *pMsgPackObjKv = pMsgPackObj[iCount].via.map.ptr;
+            if ((NULL == pMsgPackObjKv) || (0 == pMsgPackObj[iCount].via.map.size))
+            {
+                CcspTraceError(("%s:%d, pMsgPackObjKv is NULL or size is 0\n",__FUNCTION__,__LINE__));
+                free(pTunnelLanCfg->ppVapNames);
+                free(pTunnelLanCfg->pVlanIds);
+                return -1;
+            }
+            CcspTraceInfo(("%s:%d, iMapCount = %d\n",__FUNCTION__,__LINE__, iMapCount));
+            if (0 != processTunnelMapInfo(pTunnelLanCfg, &pMsgPackObj[iCount].via.map, iMapCount))
+            {
+                CcspTraceError(("%s:%d, processTunnelMapInfo failed\n",__FUNCTION__,__LINE__));
+                free(pTunnelLanCfg->ppVapNames);
+                free(pTunnelLanCfg->pVlanIds);
+                return -1;
+            }
+            iMapCount++;
+        }
+        else
+        {
+            CcspTraceWarning(("%s:%d, pMsgPackObj->type is %d\n",__FUNCTION__,__LINE__, pMsgPackObj->type));
+        }
+    }
+    return 0;
+}
+static int processTunnelLanCfg( lanconfigTunnelInfo_t *pTunnelLanCfg, int iNum, ...)
+{
+    CcspTraceInfo(("%s:%d, iNum = %d\n", __FUNCTION__, __LINE__, iNum));
+    if ((NULL == pTunnelLanCfg) || (0 == iNum))
+    {
+        CcspTraceError(("%s:%d, pTunnelLanCfg is NULL or iNum is 0\n",__FUNCTION__,__LINE__));
+        return -1;
+    }
+
+    va_list valist;
+    va_start(valist, iNum);//start of variable argument loop
+    msgpack_object *pMsgPackObj = va_arg(valist, msgpack_object *);//each usage of va_arg fn argument iterates by one time
+    if (NULL == pMsgPackObj)
+    {
+        CcspTraceError(("%s:%d, pMsgPackObj is NULL\n",__FUNCTION__,__LINE__));
+        va_end(valist);//End of variable argument loop
+        return -1;
+    }
+    else if ((MSGPACK_OBJECT_ARRAY != pMsgPackObj->type) || (0 == pMsgPackObj->via.array.size))
+    {
+        CcspTraceError(("%s:%d, pMsgPackObj is NULL Or\n", __FUNCTION__, __LINE__));
+        CcspTraceError(("%s:%d, pMsgPackObj->type is %d Or\n", __FUNCTION__, __LINE__, pMsgPackObj->type));
+        CcspTraceError(("%s:%d, pMsgPackObj->via.array.size is %u\n", __FUNCTION__, __LINE__, (unsigned int)pMsgPackObj->via.array.size));
+        va_end(valist); // End of variable argument loop
+        return -1;
+    }
+
+    msgpack_object_array *pMsgPackObjArray = &pMsgPackObj->via.array;
+    va_end(valist);//End of variable argument loop
+
+    return processLanCfgTunnelInfo(pTunnelLanCfg, pMsgPackObjArray);
+}
+#endif
+
 //process lanconfig docs params
 int process_lanConfigDoc( lanconfigdoc_t *mwd,int num, ... )
 {
-    //To access the variable arguments use va_list 
+    //To access the variable arguments use va_list
     va_list valist;
     va_start(valist, num);//start of variable argument loop
     msgpack_object *obj = va_arg(valist, msgpack_object *);//each usage of va_arg fn argument iterates by one time
     msgpack_object_map *mapobj = &obj->via.map;
-    
+
     va_end(valist);//End of variable argument loop
     mwd->entries = (lanconfig_t *) malloc( sizeof(lanconfig_t) );
     if( NULL == mwd->entries )
@@ -217,7 +476,7 @@ int process_lanConfigDoc( lanconfigdoc_t *mwd,int num, ... )
 //process connected building message pack
 int process_connectedbuilding( managedwifidoc_t *md, int num, ...)
 {
-    //To access the variable arguments use va_list 
+    //To access the variable arguments use va_list
     va_list valist;
     va_start(valist, num);//start of variable argument loop
 
@@ -234,7 +493,7 @@ int process_connectedbuilding( managedwifidoc_t *md, int num, ...)
     md->transaction_id = (uint16_t) obj3->via.u64;
 
     va_end(valist);//End of variable argument loop
-    
+
     if( 0 < array->size )
     {
         size_t i;
@@ -277,7 +536,7 @@ int process_connectedbuildingparams( mwparam_t *e, msgpack_object_map *map )
     while( (0 < objects_left) && (0 < left--) )
     {
         if( MSGPACK_OBJECT_STR == p->key.type )
-	{
+        {
             if( MSGPACK_OBJECT_STR == p->val.type )
             {
                 if( 0 == match(p, "Name") )

@@ -84,7 +84,12 @@ rbusDataElement_t devCtrlRbusDataElements[] = {
 #if  defined  (WAN_FAILOVER_SUPPORTED) || defined(RDKB_EXTENDER_ENABLED)
 	{DEVCTRL_NET_MODE_TR181, RBUS_ELEMENT_TYPE_EVENT, {getUlongHandler, setUlongHandler, NULL, NULL, eventDevctrlSubHandler, NULL}},
 #endif
-#if defined (WIFI_MANAGE_SUPPORTED)
+#if defined (AMENITIES_NETWORK_ENABLED)
+    {"Device.LAN.Bridge.{i}", RBUS_ELEMENT_TYPE_TABLE, {NULL, NULL, addRowInTableHandler, removeRowInTableHander, NULL,NULL}},
+    {"Device.LAN.Bridge.{i}.VapName", RBUS_ELEMENT_TYPE_EVENT, {getStringAmenityHandler, setStringAmenityHandler, NULL, NULL, NULL, NULL}},
+    {"Device.LAN.Bridge.{i}.Name", RBUS_ELEMENT_TYPE_EVENT, {getStringAmenityHandler, setStringAmenityHandler, NULL, NULL, NULL, NULL}},
+    {"Device.LAN.Bridge.{i}.WiFiInterfaces", RBUS_ELEMENT_TYPE_EVENT, {getStringAmenityHandler, setStringAmenityHandler, NULL, NULL, NULL, NULL}},
+#elif defined (WIFI_MANAGE_SUPPORTED)
     {MANAGE_WIFI_LAN_BRIDGE, RBUS_ELEMENT_TYPE_EVENT, {getStringHandler, setStringHandler, NULL, NULL, eventManageWiFiBridgeSubHandler,NULL}},
     {MANAGE_WIFI_ENABLE, RBUS_ELEMENT_TYPE_EVENT, {getBoolHandler, NULL, NULL, NULL, eventManageWiFiEnableSubHander, NULL}},
     {MANAGE_WIFI_INTERFACES, RBUS_ELEMENT_TYPE_EVENT, {getStringHandler, setStringHandler, NULL, NULL, eventManageWiFiInterfaceSubHandler,NULL}},
@@ -1003,7 +1008,7 @@ rbusError_t eventManageWiFiBridgeSubHandler(rbusHandle_t handle, rbusEventSubAct
 
     *autoPublish = false;
 
-    CcspTraceWarning(("Event WiFiManage Bridge sub handler called.\n"));
+    CcspTraceWarning(("Event WiFiManage Bridge Name sub handler called.\n"));
 
     if (strcmp(eventName, MANAGE_WIFI_LAN_BRIDGE) == 0)
     {
@@ -1018,7 +1023,7 @@ rbusError_t eventManageWiFiBridgeSubHandler(rbusHandle_t handle, rbusEventSubAct
                 gManageWiFiBridgeSubscribersCount -= 1;
             }
         }
-        CcspTraceWarning(("WiFi Manage Bridge Subscribers count changed, new value=%d\n", gManageWiFiBridgeSubscribersCount));
+        CcspTraceWarning(("WiFi Manage Bridge Name Subscribers count changed, new value=%d\n", gManageWiFiBridgeSubscribersCount));
     }
     else
     {
@@ -1090,6 +1095,162 @@ rbusError_t eventManageWiFiInterfaceSubHandler(rbusHandle_t handle, rbusEventSub
     return RBUS_ERROR_SUCCESS;
 }
 #endif /*WIFI_MANAGE_SUPPORTED*/
+
+#if defined (AMENITIES_NETWORK_ENABLED)
+rbusError_t getStringAmenityHandler(rbusHandle_t rbusHandle, rbusProperty_t rbusProp, rbusGetHandlerOptions_t* rbusOpts)
+{
+    (void)rbusHandle;
+    (void)rbusOpts;
+    CcspTraceInfo(("%s:%d, Amenity Network get handler called.\n", __FUNCTION__, __LINE__));
+    char const* pName = rbusProperty_GetName(rbusProp);
+    char cParamVal[BUFF_LEN_64] = {0};
+    int iBridgeIndex = 0;
+    char cElementName[BUFF_LEN_32] = {0};
+
+    if (0 != strncmp (pName, LAN_BRIDGES_TABLE,strlen(LAN_BRIDGES_TABLE)))
+    {
+        CcspTraceError(("%s:%d, Invalid set value for the parameter '%s'\n", __FUNCTION__, __LINE__, pName));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    sscanf (pName, "Device.LAN.Bridge.%d.%s", &iBridgeIndex, cElementName);
+    CcspTraceInfo(("%s:%d, Bridge index is %d\n", __FUNCTION__, __LINE__, iBridgeIndex));
+    CcspTraceInfo(("%s:%d, Element name is %s\n", __FUNCTION__, __LINE__, cElementName));
+    amenityBridgeInfo_t *pAmenityBridgeInfo = NULL;
+    int iVapCount = 0;
+    if (0 != getAmenityRbusData(&pAmenityBridgeInfo, &iVapCount))
+    {
+        CcspTraceError(("%s:%d, Failed to get Amenity Rbus data\n", __FUNCTION__, __LINE__));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    if (NULL == pAmenityBridgeInfo)
+    {
+        CcspTraceError(("%s:%d, Failed to get Amenity Rbus data:%p\n", __FUNCTION__, __LINE__, pAmenityBridgeInfo));
+    }
+    if (iBridgeIndex < 1 || iBridgeIndex > iVapCount)
+    {
+        CcspTraceError(("%s:%d, Invalid bridge index %d\n", __FUNCTION__, __LINE__, iBridgeIndex));
+    }
+    if ((NULL != pAmenityBridgeInfo) && (iBridgeIndex >= 1 || iBridgeIndex <= iVapCount))
+    {
+        if (!strncmp(cElementName, VAP_NAME_STR, strlen(VAP_NAME_STR)))
+        {
+            snprintf (cParamVal, sizeof(cParamVal), "%s", pAmenityBridgeInfo[iBridgeIndex-1].cVapName);
+            CcspTraceInfo(("%s:%d, Amenity Network %d:%s get handler called.\n", __FUNCTION__, __LINE__, iBridgeIndex, pAmenityBridgeInfo[iBridgeIndex-1].cVapName));
+        }
+        else if (!strncmp(cElementName, BRIDGE_NAME_STR, strlen(BRIDGE_NAME_STR)))
+        {
+            snprintf (cParamVal, sizeof(cParamVal), "%s", pAmenityBridgeInfo[iBridgeIndex-1].cBridgeName);
+            CcspTraceInfo(("%s:%d, Amenity Network %d:%s get handler called.\n", __FUNCTION__, __LINE__, iBridgeIndex, pAmenityBridgeInfo[iBridgeIndex-1].cBridgeName));
+        }
+        else if (!strncmp(cElementName, WIFI_IF_STR, strlen(WIFI_IF_STR)))
+        {
+            snprintf (cParamVal, sizeof(cParamVal), "%s", pAmenityBridgeInfo[iBridgeIndex-1].cWiFiInterface);
+            CcspTraceInfo(("%s:%d, Amenity Network %d:%s get handler called.\n", __FUNCTION__, __LINE__, iBridgeIndex, pAmenityBridgeInfo[iBridgeIndex-1].cWiFiInterface));
+        }
+    }
+    CcspTraceInfo(("%s:%d, cParamVal:%s\n",__FUNCTION__,__LINE__,cParamVal));
+    rbusValue_t pValue = NULL;
+    rbusValue_Init(&pValue);
+    rbusValue_SetString(pValue, cParamVal);
+    rbusProperty_SetValue(rbusProp, pValue);
+    rbusValue_Release(pValue);
+
+    return RBUS_ERROR_SUCCESS;
+}
+
+rbusError_t setStringAmenityHandler(rbusHandle_t rbusHandle, rbusProperty_t rbusProp, rbusSetHandlerOptions_t* rbusOpts)
+{
+    (void)rbusHandle;
+    (void)rbusOpts;
+
+    CcspTraceInfo(("%s:%d, Amenity Network set handler called.\n", __FUNCTION__, __LINE__));
+
+    char const* pName = rbusProperty_GetName(rbusProp);
+    rbusValue_t pValue = rbusProperty_GetValue(rbusProp);
+    rbusValueType_t rbusType = rbusValue_GetType(pValue);
+
+    if (RBUS_STRING != rbusType)
+    {
+        CcspTraceError(("%s:%d, Invalid type for property %s\n", __FUNCTION__, __LINE__, pName));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    int iStrLen = 0;
+    int iBridgeIndex = 0;
+    char cElementName[BUFF_LEN_32] = {0};
+    const char *pStrVal = rbusValue_GetString(pValue, &iStrLen);
+    if (NULL == pStrVal)
+    {
+        CcspTraceError(("%s:%d, Invalid set value for the parameter '%s'\n", __FUNCTION__, __LINE__, pName));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    CcspTraceInfo(("%s:%d, StrVal:%s, len:%d\n",__FUNCTION__,__LINE__,pStrVal, iStrLen));
+
+    if (0 != strncmp (pName, LAN_BRIDGES_TABLE,strlen(LAN_BRIDGES_TABLE)))
+    {
+        CcspTraceError(("%s:%d, Invalid set value for the parameter '%s'\n", __FUNCTION__, __LINE__, pName));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    sscanf (pName, "Device.LAN.Bridge.%d.%s", &iBridgeIndex, cElementName);
+    CcspTraceInfo(("%s:%d, Bridge index is %d\n", __FUNCTION__, __LINE__, iBridgeIndex));
+    CcspTraceInfo(("%s:%d, Element name is %s\n", __FUNCTION__, __LINE__, cElementName));
+
+    amenityBridgeInfo_t *pAmenityBridgeInfo = NULL;
+    int iVapCount = 0;
+    if (0 != getAmenityRbusData(&pAmenityBridgeInfo, &iVapCount))
+    {
+        CcspTraceError(("%s:%d, Failed to get Amenity Rbus data\n", __FUNCTION__, __LINE__));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    if (NULL == pAmenityBridgeInfo)
+    {
+        CcspTraceError(("%s:%d, Failed to get Amenity Rbus data\n", __FUNCTION__, __LINE__));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    if (iBridgeIndex < 1 || iBridgeIndex > iVapCount)
+    {
+        CcspTraceError(("%s:%d, Invalid bridge index %d\n", __FUNCTION__, __LINE__, iBridgeIndex));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+
+    if (!strncmp(cElementName, VAP_NAME_STR, strlen(VAP_NAME_STR)))
+    {
+        snprintf (pAmenityBridgeInfo[iBridgeIndex -1].cVapName, sizeof(pAmenityBridgeInfo[iBridgeIndex-1].cVapName), "%s", pStrVal);
+        CcspTraceInfo(("%s:%d, Amenity Network %d:%s set handler called.\n", __FUNCTION__, __LINE__, iBridgeIndex, pAmenityBridgeInfo[iBridgeIndex-1].cVapName));
+    }
+    else if (!strncmp(cElementName, BRIDGE_NAME_STR, strlen(BRIDGE_NAME_STR)))
+    {
+        snprintf (pAmenityBridgeInfo[iBridgeIndex-1].cBridgeName, sizeof(pAmenityBridgeInfo[iBridgeIndex-1].cBridgeName), "%s", pStrVal);
+        CcspTraceInfo(("%s:%d, Amenity Network %d:%s set handler called.\n", __FUNCTION__, __LINE__, iBridgeIndex, pAmenityBridgeInfo[iBridgeIndex-1].cBridgeName));
+    }
+    else if (!strncmp(cElementName, WIFI_IF_STR, strlen(WIFI_IF_STR)))
+    {
+        snprintf (pAmenityBridgeInfo[iBridgeIndex-1].cWiFiInterface, sizeof(pAmenityBridgeInfo[iBridgeIndex-1].cWiFiInterface), "%s", pStrVal);
+        CcspTraceInfo(("%s:%d, Amenity Network %d:%s set handler called.\n", __FUNCTION__, __LINE__, iBridgeIndex, pAmenityBridgeInfo[iBridgeIndex-1].cWiFiInterface));
+    }
+
+    return RBUS_ERROR_SUCCESS;
+}
+
+rbusError_t addRowInTableHandler (rbusHandle_t rbusHandle, char const *pTableName, char const * pAliasName, uint32_t *pInstanceNum)
+{
+    (void)rbusHandle;
+    static uint32_t ui32InstanceNum = 1;
+    *pInstanceNum = ui32InstanceNum++;
+
+    CcspTraceInfo(("%s:%d:, TableName:%s, AliasName:%s, InstanceNum:%d\n", __FUNCTION__, __LINE__, pTableName, pAliasName, ui32InstanceNum));
+
+    return RBUS_ERROR_SUCCESS;
+}
+
+rbusError_t removeRowInTableHander (rbusHandle_t rbusHandle, char const *pRowName)
+{
+    (void)rbusHandle;
+    CcspTraceInfo(("%s:%d:, RowName:%s\n", __FUNCTION__, __LINE__, pRowName));
+
+    return RBUS_ERROR_SUCCESS;
+}
+
+#endif
 
 #if defined (RBUS_WAN_IP)
 
@@ -1215,6 +1376,18 @@ rbusError_t devCtrlRbusInit()
 		rc = rbus_close(handle);
 		return rc;
 	}
+    #if defined (AMENITIES_NETWORK_ENABLED)
+    CcspTraceInfo(("%s: %d, Adding row to the rbus table\n", __FUNCTION__, __LINE__));
+    for (int iCount = 1; iCount <= NUM_OF_SUPPORTED_ELEMENTS; iCount++)
+    {
+        CcspTraceInfo(("%s: %d, Adding row %d to the rbus table\n", __FUNCTION__, __LINE__, iCount));
+        rc = rbusTable_addRow(handle, LAN_BRIDGES_TABLE, NULL, NULL);
+        if (rc != RBUS_ERROR_SUCCESS)
+        {
+            CcspTraceError(("%s: %d, Failed to add row %d to the rbus table\n", __FUNCTION__, __LINE__, iCount));
+        }
+    }
+    #endif
 #if  defined  (WAN_FAILOVER_SUPPORTED) || defined(RDKB_EXTENDER_ENABLED)	
 	//initialize sysevent
 	PAM_Rbus_SyseventInit();

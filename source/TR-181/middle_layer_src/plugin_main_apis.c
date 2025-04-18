@@ -503,7 +503,14 @@ if(id != 0)
     initparodusTask();
     SetAutoreboot((ANSC_HANDLE)pMyObject->hDeviceInfo);
 #if defined (WIFI_MANAGE_SUPPORTED)
-    initManageWiFiBacupStruct();
+    char cAmenityReceived [8] = {0};
+    if(!syscfg_get( NULL, "Is_Amenity_Received", cAmenityReceived, sizeof(cAmenityReceived)))
+    {
+         if(0 != strncmp(cAmenityReceived, "true", 4))
+         {
+             initManageWiFiBacupStruct();
+         }
+    }
 #endif /*WIFI_MANAGE_SUPPORTED*/
 
 #if defined (SPEED_BOOST_SUPPORTED)

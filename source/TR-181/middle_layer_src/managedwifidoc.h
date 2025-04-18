@@ -32,16 +32,26 @@ typedef struct
     char *   lan_ip_address;
     char *   lan_subnet_mask;
     char *   dhcp_start_ip_address;
-    char *   dhcp_end_ip_address; 
+    char *   dhcp_end_ip_address;
     char*    leasetime;
     bool     ipv6enable;
-    char *   firewall;         
+    char *   firewall;
 } lanconfig_t;
+
+#if defined (AMENITIES_NETWORK_ENABLED)
+typedef struct
+{
+    bool *pIsAmenityEnabled;
+    char ** ppVapNames;
+    int * pVlanIds;
+    int iVapCount;
+} lanconfigTunnelInfo_t;
+#endif
 
 typedef struct
 {
     lanconfig_t * entries;
-    size_t    entries_count;	   
+    size_t    entries_count;
 } lanconfigdoc_t;
 
 typedef struct
@@ -78,6 +88,25 @@ managedwifidoc_t* managedwifidoc_convert( const void *buf, size_t len );
  *  @return the constant string (do not alter or free) describing the error
  */
 const char* managedwifidoc_strerror( int errnum );
+
+#if defined (AMENITIES_NETWORK_ENABLED)
+/**
+*  This function converts a msgpack buffer into an lanconfigTunnelInfo_t structure
+*  if possible.
+*
+*  @param buf the buffer to convert
+*  @param len the length of the buffer in bytes
+*
+*  @return NULL on error, success otherwise
+ */
+lanconfigTunnelInfo_t* lanconfigdoc_convert( const void *buf, size_t len);
+/**
+ *  This function destroys an lanconfigTunnelInfo_t object.
+ *
+ *  @param e the lanconfigTunnelInfo_t to destroy
+ */
+void tunnelLanConfigDocdestroy( lanconfigTunnelInfo_t *lwd );
+#else
 /**
  *  This function destroys an lanconfigdoc_t object.
  *
@@ -86,7 +115,7 @@ const char* managedwifidoc_strerror( int errnum );
 void lanConfigDoc_destroy( lanconfigdoc_t *lwd );
 
 /**
- *  This function converts a msgpack buffer into an lanconfig structure 
+ *  This function converts a msgpack buffer into an lanconfig structure
  *  if possible.
  *
  *  @param buf the buffer to convert
@@ -95,7 +124,7 @@ void lanConfigDoc_destroy( lanconfigdoc_t *lwd );
  *  @return NULL on error, success otherwise
  */
 lanconfigdoc_t* lanconfigdoc_convert( const void *buf, size_t len );
-
+#endif
 /**
  *  This function destroys an managedwifidoc_t object.
  *

@@ -94,9 +94,11 @@ void* comp_mw_helper_convert( const void *buf, size_t len,
                 if( NULL != wrapper && 0 != strncmp(wrapper,"Parameters",strlen("Parameters"))) 
                 {
                     inner = __finder_mw_comp( wrapper, expect_type, &msg.data.via.map );
-                    
-                    if( ((NULL != inner) && (0 == (process)(p, 1, inner))) || 
-                              ((true == optional) && (NULL == inner)) )
+                    if (inner == NULL) {
+                        CcspTraceWarning(("Wrapper message pack is not proper\n"));
+			errno = MW_HELPERS_MISSING_WRAPPER;
+		    }
+		    else if((0 == (process)(p, 1, inner)) || ((true == optional) && (NULL == inner)) )
                     {
                          msgpack_unpacked_destroy( &msg );
                          errno = MW_HELPERS_OK;
@@ -104,6 +106,7 @@ void* comp_mw_helper_convert( const void *buf, size_t len,
                     }
                     else 
                     {
+                         CcspTraceWarning(("Invalid first element\n"));
                          errno = MW_HELPERS_INVALID_FIRST_ELEMENT;
                     }
                 }
@@ -114,7 +117,11 @@ void* comp_mw_helper_convert( const void *buf, size_t len,
                     version =  __finder_mw_comp( "version", expect_type, &msg.data.via.map );
                     transaction_id =  __finder_mw_comp( "transaction_id", expect_type, &msg.data.via.map );
                     
-                    if( ((NULL != inner && NULL != subdoc_name && NULL != version && NULL != transaction_id) && (0 == (process)(p,4, inner, subdoc_name, version, transaction_id))) || ((true == optional) && (NULL == inner)) )
+		    if(NULL == inner || NULL == subdoc_name || NULL == version || NULL == transaction_id) {
+                        CcspTraceWarning(("Wrapper message pack is not proper\n"));
+			errno = MW_HELPERS_MISSING_WRAPPER;
+		    }
+		    else if( (0 == (process)(p,4, inner, subdoc_name, version, transaction_id)) || ((true == optional) && (NULL == inner)) )
                     {
                          msgpack_unpacked_destroy( &msg );
                          errno = MW_HELPERS_OK;

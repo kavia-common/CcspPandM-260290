@@ -49,6 +49,23 @@ void initManageWiFiBacupStruct(void);
 #define MANAGE_WIFI_ENABLE "Device.X_RDK_LANConfig.ManagedWiFiEnable"
 #define MANAGE_WIFI_INTERFACES "Device.LAN.Bridge.1.WiFiInterfaces"
 
+#if defined (AMENITIES_NETWORK_ENABLED)
+#define NUM_OF_SUPPORTED_ELEMENTS 3
+#define LAN_BRIDGES_TABLE "Device.LAN.Bridge."
+#define VAP_NAME_2G "managed_guest_2g"
+#define VAP_NAME_5G "managed_guest_5g"
+#define VAP_NAME_6G "managed_guest_6g"
+
+#define WIFI_IF_STR "WiFiInterfaces"
+#define BRIDGE_NAME_STR "Name"
+#define VAP_NAME_STR "VapName"
+
+#define VAP_NAME_2G_INDEX "dmsb.MultiLAN.AmenityNetwork_2g_l3net"
+#define VAP_NAME_5G_INDEX "dmsb.MultiLAN.AmenityNetwork_5g_l3net"
+#define VAP_NAME_6G_INDEX "dmsb.MultiLAN.AmenityNetwork_6g_l3net"
+#endif
+
+
 typedef enum
 {
     BRIDGE_NAME,
@@ -91,6 +108,49 @@ typedef enum
     MANAGE_WIFI
 }InterfaceType_t;
 
+#if defined (AMENITIES_NETWORK_ENABLED)
+typedef struct
+{
+    char cBridgeName[BUFF_LEN_32];
+    char cBridgeIndex[BUFF_LEN_8];
+    char cVapName[BUFF_LEN_32];
+    char cWiFiInterface[BUFF_LEN_8];
+    int iVlanId;
+}amenityBridgeInfo_t;
+
+typedef struct
+{
+    amenityBridgeInfo_t *pBridgeInfoStruct;
+    int iBridgeCount;
+    bool bIsAmenityEnabled;
+}amenityBridgeDetails_t;
+
+typedef struct
+{
+    int iBridgeIndex;
+    const char *pVapName;
+} VapMapping;
+
+typedef struct {
+    const char *vapName;
+    uint16_t bitEnable;
+    uint16_t bitDisable;
+    uint16_t bitDown;
+    uint16_t bitUp;
+} BridgeBandInfo;
+
+typedef struct
+{
+   amenityBridgeDetails_t ** ppAmenityDetails;
+   uint16_t ui16Flag;
+}AmenityThread_t;
+
+int getAmenityRbusData(amenityBridgeInfo_t ** ppBridgeRbusData, int *pVapCount);
+void initializeAmenityBridges(void);
+int readTunnelDetailsFromPsm(int iBridgeCount);
+BOOL updateAmenityPSM(char *cVapIndex, char *cVapName , int iCount , pErr pErrRetVal);
+BOOL bringDownManagedWifiBridge(pErr pErrRetVal);
+#endif
 typedef struct
 {
     InterfaceType_t eInterfaceType;
@@ -111,6 +171,13 @@ void setManageWiFiDetails(ManageWiFiInfo_t * pManageWifiInfo);
 rbusError_t notifyViaRbus(char * pTr181Param, char *pTr181ParamVal);
 void processManageWifiData(backupLanconfig_t * pLanConfig, char cFlag, pErr pErrRetVal);
 int rollbackLanconfig(void);
+void *ManageWiFiBridgeCreationThread(void * vArg);
+#if defined (AMENITIES_NETWORK_ENABLED)
+int rollbackTunnelLanconfig (void);
+void lanTunnelPsmClear(char *pBridgeIndex);
+void *amenityMultinetNotifyHandler(void * vArg);
+int updateFirewallSyscfg(int iBridgeCount, bool bIsAmenityEnabled);
+#endif
 int removeSubstring(char * pMainString, char * pSubstring, bool bExtraSpaceRemoval);
 void updateBackupConfig(void);
 void getManageWiFiEnable(BOOL * pWiFiEnable);

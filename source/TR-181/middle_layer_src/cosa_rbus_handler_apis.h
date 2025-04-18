@@ -72,6 +72,13 @@ rbusError_t eventManageWiFiEnableSubHander(rbusHandle_t handle, rbusEventSubActi
 rbusError_t eventManageWiFiInterfaceSubHandler(rbusHandle_t handle, rbusEventSubAction_t action, const char *eventName, rbusFilter_t filter, int32_t interval, bool *autoPublish);
 #endif
 
+#if defined (AMENITIES_NETWORK_ENABLED)
+rbusError_t getStringAmenityHandler(rbusHandle_t rbusHandle, rbusProperty_t rbusProp, rbusGetHandlerOptions_t* rbusOpts);
+rbusError_t setStringAmenityHandler(rbusHandle_t rbusHandle, rbusProperty_t rbusProp, rbusSetHandlerOptions_t* rbusOpts);
+rbusError_t removeRowInTableHander (rbusHandle_t rbusHandle, char const *pRowName);
+rbusError_t addRowInTableHandler (rbusHandle_t rbusHandle, char const *pTableName, char const * pAliasName, uint32_t *pInstanceNum);
+
+#endif
 #if defined (USE_REMOTE_DEBUGGER)
 rbusError_t RRD_GetStringHandler(rbusHandle_t handle, rbusProperty_t property, rbusGetHandlerOptions_t* opts);
 rbusError_t RRD_SetStringHandler(rbusHandle_t handle, rbusProperty_t property, rbusSetHandlerOptions_t* opts);
