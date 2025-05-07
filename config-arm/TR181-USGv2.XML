@@ -4921,6 +4921,7 @@
       </parameters>
 
     </object>
+<?ifdef FEATURE_HOTSPOT_SUPPORT?>
     <object>
 
 	  <name>GRE</name>
@@ -4946,6 +4947,7 @@
 		</parameter>
 	</parameters>
     </object>
+<?endif?>
 
     <object>
         <name>X_RDK_WebUI</name>
@@ -17214,6 +17216,7 @@
         </parameters>
     </object>      
     
+<?ifdef FEATURE_HOTSPOT_SUPPORT?>
     <object>
         <name>X_COMCAST_COM_GRE</name>
         <objectType>object</objectType>
@@ -17415,6 +17418,7 @@
 
         </objects>
     </object>
+<?endif?>
 <?ifdef CONFIG_CISCO_HOTSPOT?>
 	<object>
         <name>X_COMCAST-COM_GRE</name>

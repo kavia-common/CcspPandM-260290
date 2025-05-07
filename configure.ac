@@ -150,6 +150,18 @@ AC_ARG_ENABLE([core_net_lib_feature_support],
 esac],[core_net_lib_feature_support=false])
 AM_CONDITIONAL(CORE_NET_LIB_FEATURE_SUPPORT, test x"$core_net_lib_feature_support" = x"true")
 
+AC_ARG_ENABLE([hotspotsupport],
+             AS_HELP_STRING([--enable-hotspotsupport],[enable hotspot support (default is no)]),
+             [
+              case "${enableval}" in
+               yes) HOTSPOT_SUPPORT_ENABLED=true;;
+               no)  HOTSPOT_SUPPORT_ENABLED=false;;
+               *) AC_MSG_ERROR([bad value ${enableval} for --enable-hotspotsupport]);;
+              esac
+             ],
+             [echo "hotspot support is disabled"])
+AM_CONDITIONAL(FEATURE_HOTSPOT_SUPPORT, test "x$HOTSPOT_SUPPORT_ENABLED" = xtrue)
+
 # Checks for header files.
 AC_CHECK_HEADERS([stdlib.h string.h unistd.h])
 

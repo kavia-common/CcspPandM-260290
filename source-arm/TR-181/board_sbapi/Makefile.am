@@ -50,7 +50,6 @@ libCcspPandM_board_sbapi_la_SOURCES = \
     cosa_ethernet_apis.c \
     cosa_ethernet_apis_ext.h \
     cosa_firewall_apis.c \
-    cosa_GRE_webconfig_apis.c \
     cosa_hosts_apis.c \
     cosa_ip_apis.c \
     cosa_lanmanagement_apis.c \
@@ -73,6 +72,10 @@ libCcspPandM_board_sbapi_la_SOURCES = \
     helpers.c \
     lan_webconfig_param.c \
     macbinding_webconfig_param.c
+
+if FEATURE_HOTSPOT_SUPPORT
+libCcspPandM_board_sbapi_la_SOURCES += cosa_GRE_webconfig_apis.c
+endif
 
 if !FEATURE_RESOURCE_OPTIMIZATION
 libCcspPandM_board_sbapi_la_SOURCES += \
@@ -111,3 +114,7 @@ if CORE_NET_LIB_FEATURE_SUPPORT
 libCcspPandM_board_sbapi_la_LDFLAGS += -lnet
 endif
 
+libCcspPandM_board_sbapi_la_LDFLAGS = -lccsp_common -ltime_conversion -lwebconfig_framework -lmsgpackc
+if FEATURE_HOTSPOT_SUPPORT
+libCcspPandM_board_sbapi_la_LDFLAGS += -lHotspotApi
+endif
