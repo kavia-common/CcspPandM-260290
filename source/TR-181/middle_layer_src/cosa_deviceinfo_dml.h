@@ -1829,32 +1829,6 @@ MessageBusSource_SetParamBoolValue
     );
 
 /***********************************************************************
-
- APIs for Object:
-
-    Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.MessageBusSource.Enable
-
-    *  MTLS_GetParamBoolValue
-    *  MTLS_SetParamBoolValue
-***********************************************************************/
-BOOL
-MTLS_GetParamBoolValue
-
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        BOOL*                       pBool
-    );
-
-BOOL
-MTLS_SetParamBoolValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        BOOL                        bValue
-    );
-
-/***********************************************************************
  *
  APIs for Object:
 
@@ -2270,58 +2244,6 @@ EnableOCSPStapling_GetParamBoolValue
 
 BOOL
 EnableOCSPStapling_SetParamBoolValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        BOOL                        bValue
-    );
-
-/***********************************************************************
-
- APIs for Object:
-
-    Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.UseXPKI.Enable
-
-    *  UseXPKI_GetParamBoolValue
-    *  UseXPKI_SetParamBoolValue
-***********************************************************************/
-BOOL
-UseXPKI_GetParamBoolValue
-
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        BOOL*                       pBool
-    );
-
-BOOL
-UseXPKI_SetParamBoolValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        BOOL                        bValue
-    );
-
-/***********************************************************************
-
- APIs for Object:
-
-    Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.LnFUseXPKI.Enable
-
-    *  LnFUseXPKI_GetParamBoolValue
-    *  LnFUseXPKI_SetParamBoolValue
-***********************************************************************/
-BOOL
-LnFUseXPKI_GetParamBoolValue
-
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        BOOL*                       pBool
-    );
-
-BOOL
-LnFUseXPKI_SetParamBoolValue
     (
         ANSC_HANDLE                 hInsContext,
         char*                       ParamName,

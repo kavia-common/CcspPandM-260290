@@ -1564,22 +1564,6 @@
                                          </parameter>
                                      </parameters>
 			     </object>
-			     <object>
-                                     <name>MTLS</name>
-                                     <objectType>object</objectType>
-                                     <functions>
-                                         <func_GetParamBoolValue>MTLS_GetParamBoolValue</func_GetParamBoolValue>
-                                         <func_SetParamBoolValue>MTLS_SetParamBoolValue</func_SetParamBoolValue>
-                                     </functions>
-                                     <parameters>
-                                         <parameter>
-                                             <name>Enable</name>
-                                             <type>boolean</type>
-                                             <syntax>bool</syntax>
-                                             <writable>true</writable>
-                                         </parameter>
-                                     </parameters>
-                             </object>
                             </objects>
                         </object>
 			<object>
@@ -2292,22 +2276,6 @@
                                         </parameter>
                                 </parameters>
                         </object>
-                        <object>
-                            <name>UseXPKI</name>
-                            <objectType>object</objectType>
-                            <functions>
-                                <func_GetParamBoolValue>UseXPKI_GetParamBoolValue</func_GetParamBoolValue>
-                                <func_SetParamBoolValue>UseXPKI_SetParamBoolValue</func_SetParamBoolValue>
-                            </functions>
-                            <parameters>
-                                <parameter>
-                                    <name>Enable</name>
-                                    <type>boolean</type>
-                                    <syntax>bool</syntax>
-                                    <writable>true</writable>
-                                </parameter>
-                            </parameters>
-                        </object>
                       <object>
                         <name>CrashUpload</name>
                         <objectType>object</objectType>
@@ -2324,60 +2292,6 @@
                          </parameter>
                          </parameters>
                       </object>
-                        <object>
-                            <name>LnFUseXPKI</name>
-                            <objectType>object</objectType>
-                            <functions>
-                                <func_GetParamBoolValue>LnFUseXPKI_GetParamBoolValue</func_GetParamBoolValue>
-                                <func_SetParamBoolValue>LnFUseXPKI_SetParamBoolValue</func_SetParamBoolValue>
-                            </functions>
-                            <parameters>
-                                <parameter>
-                                    <name>Enable</name>
-                                    <type>boolean</type>
-                                    <syntax>bool</syntax>
-                                    <writable>true</writable>
-                                </parameter>
-                            </parameters>
-                        </object>
-                        <object>
-                                 <name>MTLS</name>
-                                 <objectType>object</objectType>
-                                 <objects>
-                                 <object>
-                                        <name>mTlsLogUpload</name>
-                                        <objectType>object</objectType>
-                                        <functions>
-                                                <func_GetParamBoolValue>mTlsLogUpload_GetParamBoolValue</func_GetParamBoolValue>
-                                                <func_SetParamBoolValue>mTlsLogUpload_SetParamBoolValue</func_SetParamBoolValue>
-                                        </functions>
-                                        <parameters>
-                                        <parameter>
-                                                <name>Enable</name>
-                                                <type>boolean</type>
-                                                <syntax>bool</syntax>
-                                                <writable>true</writable>
-                                        </parameter>
-                                        </parameters>
-                                </object>
-                                <object>
-                                        <name>mTlsCrashdumpUpload</name>
-                                        <objectType>object</objectType>
-                                        <functions>
-                                                <func_GetParamBoolValue>mTlsCrashdumpUpload_GetParamBoolValue</func_GetParamBoolValue>
-                                                <func_SetParamBoolValue>mTlsCrashdumpUpload_SetParamBoolValue</func_SetParamBoolValue>
-                                        </functions>
-                                        <parameters>
-                                        <parameter>
-                                                <name>Enable</name>
-                                                <type>boolean</type>
-                                                <syntax>bool</syntax>
-                                                <writable>true</writable>
-                                        </parameter>
-                                        </parameters>
-                                 </object>
-                                 </objects>
-                                 </object>
                         <object>
                                 <name>NonRootSupport</name>
                                 <objectType>object</objectType>
