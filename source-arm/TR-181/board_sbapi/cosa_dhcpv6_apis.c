@@ -5392,9 +5392,6 @@ void __cosa_dhcpsv6_refresh_config()
     int Index4 = 0;
     struct stat check_ConfigFile;
     errno_t rc = -1;
-  #if (!defined(_XB6_PRODUCT_REQ_) || !defined(_COSA_BCM_ARM_)) && !defined(_HUB4_PRODUCT_REQ_)
-    bool option23_written = false;
-  #endif
 
     if (!fp)
         goto EXIT;
@@ -5995,25 +5992,6 @@ OPTIONS:
                     }
                 }
 #else
-		if (!option23_written) {
-			char dnsStr[ 256 ] = { 0 };
-			char *sysevent;
-			if( 1 == sDhcpv6ServerPool[Index].Cfg.X_RDKCENTRAL_COM_DNSServersEnabled )
-				sysevent = "lan_ipaddr_v6";
-			else
-				sysevent = "ipv6_nameserver";
-
-			commonSyseventGet(sysevent, dnsStr, sizeof(dnsStr));
-			if (dnsStr[0]) {
-				CosaDmlDhcpv6s_format_DNSoption(dnsStr);
-				CcspTraceDebug(("%s: writing to server.conf: 'option dns-server %s'\n", __func__, dnsStr));
-				fprintf(fp, "    option dns-server %s\n", dnsStr);
-				option23_written = true;
-			} else {
-				CcspTraceWarning(("%s: failed to get string from sysevent '%s'\n", __func__, sysevent));
-			}
-		}
-
                 for ( Index4 = 0; Index4 < g_recv_option_num; Index4++ )
                 {
                     if ( g_recv_options[Index4].Tag != sDhcpv6ServerPoolOption[Index][Index2].Tag  )
