@@ -4212,9 +4212,8 @@
             <func_GetParamUlongValue>MemoryStatus_GetParamUlongValue</func_GetParamUlongValue>
 
             <func_GetParamStringValue>MemoryStatus_GetParamStringValue</func_GetParamStringValue>
-<?ifndef BCI?>
+
             <func_SetParamUlongValue>MemoryStatus_SetParamUlongValue</func_SetParamUlongValue>
-<?endif?>
 
           </functions>
 
@@ -4251,7 +4250,6 @@
             <notify>off</notify>
 
           </parameter>
-<?ifndef BCI?>
           <parameter>
 
             <name>X_RDKCENTRAL-COM_FreeMemThreshold</name>
@@ -4263,7 +4261,7 @@
             <writable>true</writable>
 
           </parameter>
-<?endif?>
+
           </parameters>
 
         </object>
