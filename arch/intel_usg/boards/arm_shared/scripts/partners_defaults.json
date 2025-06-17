@@ -2,7 +2,7 @@
    "properties" : {
 
       "comments" : "MANDATORY: !!! Please increment below version value for any new parameter added in this partners_defaults.json !!!",
-      "version" : "8.29"
+      "version" : "8.30"
    },
 
    "comcast" : {
@@ -54,6 +54,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "XHS",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "false",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "false",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -276,6 +277,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "XHS",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "false",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://discovery-ds.xais.xdp.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "false",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -382,6 +384,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "XHS",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "false",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone-eu.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://discovery.xais.xdp.eu-1.xcal.tv:443",
       "Device.ManagementServer.EnableCWMP" : "false",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -504,6 +507,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "CHL",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "true",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "true",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -623,6 +627,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "RSHM",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "true",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "true",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "1",
@@ -743,6 +748,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "SHS",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "true",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "true",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -868,6 +874,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "VLHS",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "true",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "false",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -967,6 +974,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "false",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "true",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -1061,6 +1069,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "false",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "false",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",
@@ -1159,6 +1168,7 @@
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HomeSec.SSIDprefix" : "XHS",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TR104.Enable" : "false",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL" : "ssl:yellowstone.mesh.comcast.net:443",
+      "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL" : "https://secure.ssr.coast.xcal.tv/cgi-bin/S3.cgi",
       "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.AdvsecRedirectorURL" : "https://agent.xais.apg.comcast.net:9443",
       "Device.ManagementServer.EnableCWMP" : "false",
       "Device.X_RDKCENTRAL-COM_EthernetWAN_MTA.StartupIPMode" : "0",

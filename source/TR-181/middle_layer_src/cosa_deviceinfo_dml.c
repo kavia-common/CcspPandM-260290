@@ -17708,8 +17708,12 @@ Syndication_GetParamStringValue
     {
         /* collect value */
         return  update_pValue(pValue,pulSize, pMyObject->UiBrand.PauseScreenFileLocation.ActiveValue);
-     }
-//Prash
+    }
+    if (strcmp(ParamName, "HCMRecordingUploadURL") == 0)
+    {
+        /* collect value */
+        return  update_pValue(pValue,pulSize, pMyObject->HCMRecordingUploadURL.ActiveValue);
+    }
     if (strcmp(ParamName, "MeshRedirectorURL") == 0)
     {        
         /* collect value */
@@ -18053,7 +18057,42 @@ Syndication_SetParamStringValue
             }
         }
      }
-//Prash
+ 
+    if((CCSP_SUCCESS == getPartnerId(PartnerID) ) && ( PartnerID[ 0 ] != '\0'))
+    {
+        /* check the parameter name and set the corresponding value */
+        if ( !(rc = strcmp_s("HCMRecordingUploadURL", strlen("HCMRecordingUploadURL"), ParamName, &ind)) )
+        {
+            if(!(ind))
+            {
+                IS_UPDATE_ALLOWED_IN_JSON(ParamName, requestorStr, pMyObject->HCMRecordingUploadURL.UpdateSource);
+
+                if ( ANSC_STATUS_SUCCESS == UpdateJsonParam("Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL",PartnerID, pString, requestorStr, currentTime))
+                {
+                        rc = STRCPY_S_NOCLOBBER(pMyObject->HCMRecordingUploadURL.ActiveValue, sizeof(pMyObject->HCMRecordingUploadURL.ActiveValue), pString);
+                        if(rc != EOK)
+                        {
+                             AnscTraceWarning(("RDK_LOG_WARN, safeclib strcpy_s- %s %s:%d rc =%d \n",__FILE__, __FUNCTION__,__LINE__,rc));
+                             return FALSE;
+                        }
+
+                        rc = STRCPY_S_NOCLOBBER(pMyObject->HCMRecordingUploadURL.UpdateSource, sizeof(pMyObject->HCMRecordingUploadURL.UpdateSource), requestorStr);
+                        if(rc != EOK)
+                        {
+                             AnscTraceWarning(("RDK_LOG_WARN, safeclib strcpy_s- %s %s:%d rc =%d \n",__FILE__, __FUNCTION__,__LINE__,rc));
+                             return FALSE;
+                        }
+                        return TRUE;
+                }
+            }
+        }
+        else if(rc != EOK)
+        {
+            AnscTraceWarning(("RDK_LOG_WARN, safeclib strcmp_s- %s %s:%d rc =%d \n",__FILE__, __FUNCTION__,__LINE__,rc));
+            return FALSE;
+        }
+     }
+
     if((CCSP_SUCCESS == getPartnerId(PartnerID) ) && ( PartnerID[ 0 ] != '\0'))
     {   
         /* check the parameter name and set the corresponding value */

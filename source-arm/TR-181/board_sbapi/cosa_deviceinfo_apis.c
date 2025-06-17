@@ -3800,7 +3800,31 @@ void FillPartnerIDValues(cJSON *json , char *partnerID , PCOSA_DATAMODEL_RDKB_UI
                                 {
                                         CcspTraceWarning(("%s - TR69CertLocation Object is NULL\n", __FUNCTION__ ));
                                 }
-//Prash
+
+                                paramObj = cJSON_GetObjectItem( partnerObj, "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.HCMRecordingUploadURL");
+                                if ( paramObj != NULL )
+                                {
+                                        CcspTraceWarning(("%s - HCMRecordingUploadURL Object is found\n", __FUNCTION__ ));
+                                        char *valuestr = NULL;
+                                        paramObjVal = cJSON_GetObjectItem(paramObj, "ActiveValue");
+                                        if (paramObjVal)
+                                            valuestr = paramObjVal->valuestring;
+                                        if (valuestr != NULL)
+                                        {
+                                            rc = STRCPY_S_NOCLOBBER(pDeviceInfo->HCMRecordingUploadURL.ActiveValue, sizeof(pDeviceInfo->HCMRecordingUploadURL.ActiveValue), valuestr);
+                                            ERR_CHK(rc);
+                                            valuestr = NULL;
+                                        }
+                                        else
+                                        {
+                                            CcspTraceWarning(("%s - HCMRecordingUploadURL.ActiveValue is NULL\n", __FUNCTION__ ));
+                                        }
+                                }
+                                else
+                                {
+                                        CcspTraceWarning(("%s - HCMRecordingUploadURL Object is NULL\n", __FUNCTION__ ));
+                                }
+
                                 paramObj = cJSON_GetObjectItem( partnerObj, "Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.MeshRedirectorURL");
                                 if ( paramObj != NULL )
                                 {
