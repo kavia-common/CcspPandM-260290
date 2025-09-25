@@ -8087,8 +8087,7 @@ OAUTH_GetParamStringValue
             // we don't need to worry about the other values in this case
             if( bAuthModeCheck == TRUE )
             {
-                snprintf( pValue, *pUlSize, "sso" );
-                CcspTraceInfo(("AuthMode set to SSO by default\n"));
+                snprintf( pValue, *pUlSize, "potd" );
             }
             else if( *pUlSize > 0 )
             {
